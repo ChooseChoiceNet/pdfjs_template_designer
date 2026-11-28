@@ -38,6 +38,12 @@ npm には公開していないため、GitHub から入れます（`#v0.1.0` �
 npm install github:ChooseChoiceNet/pdfjs_template_designer#v0.1.0 pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
 ```
 
+[Releases](https://github.com/ChooseChoiceNet/pdfjs_template_designer/releases) に置いたパッケージ（`.tgz`）から入れることもできます。
+
+```bash
+npm install https://github.com/ChooseChoiceNet/pdfjs_template_designer/releases/download/v0.1.0/pdfjs-template-designer-0.1.0.tgz pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
+```
+
 - パッケージ名は `@pdfjs-template/designer` です
 - [`@pdfjs-template/core`](https://github.com/ChooseChoiceNet/pdfjs_template_core) は依存関係として GitHub から自動で入ります
 - `pdfjs-dist`（プレビュー）・`react` / `react-dom`（18 以降）・`pdf-lib` / `@pdf-lib/fontkit`（PDF 生成）は peerDependencies なので一緒に入れてください

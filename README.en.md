@@ -38,6 +38,12 @@ The package is not published on npm; install it from GitHub (`#v0.1.0` is a tag;
 npm install github:ChooseChoiceNet/pdfjs_template_designer#v0.1.0 pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
 ```
 
+You can also install the package file (`.tgz`) from [Releases](https://github.com/ChooseChoiceNet/pdfjs_template_designer/releases):
+
+```bash
+npm install https://github.com/ChooseChoiceNet/pdfjs_template_designer/releases/download/v0.1.0/pdfjs-template-designer-0.1.0.tgz pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
+```
+
 - The package name is `@pdfjs-template/designer`
 - [`@pdfjs-template/core`](https://github.com/ChooseChoiceNet/pdfjs_template_core) is installed from GitHub automatically as a dependency
 - `pdfjs-dist` (preview), `react` / `react-dom` (18 or later) and `pdf-lib` / `@pdf-lib/fontkit` (PDF generation) are peer dependencies; install them too
