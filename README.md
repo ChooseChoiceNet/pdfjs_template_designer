@@ -3,8 +3,8 @@
 [English](./README.en.md) | **日本語**
 
 PDF テンプレート（`.pdfjs`）を GUI で作る React コンポーネントです。
-PDF の生成は [`@pdfjs-template/core`](../pdfjs-template)、プレビューは [PDF.js（pdfjs-dist）](https://github.com/mozilla/pdf.js) を使います。
-UI ライブラリには依存せず、スタイルは同梱の CSS（`.pjd-` 接頭辞）だけで完結します。ブラウザのほか、VS Code / Cursor の Webview でも動きます（[拡張](../pdfjs-template-vscode)）。
+PDF の生成は [`@pdfjs-template/core`](https://github.com/ChooseChoiceNet/pdfjs_template_core)、プレビューは [PDF.js（pdfjs-dist）](https://github.com/mozilla/pdf.js) を使います。
+UI ライブラリには依存せず、スタイルは同梱の CSS（`.pjd-` 接頭辞）だけで完結します。ブラウザのほか、VS Code / Cursor の Webview でも動きます（[拡張](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension)）。
 
 > 画面は日本語（既定）と英語に対応しています。英語にするときは `locale="en"` を渡してください。
 
@@ -20,11 +20,29 @@ UI ライブラリには依存せず、スタイルは同梱の CSS（`.pjd-` �
 - 変数の一覧、ダミーデータ・設定値の入力（フォーム / JSON）、PDF.js でのプレビュー、PDF のダウンロード
 - ページ設定（用紙・向き・余白・ヘッダー / フッターを出すページ）、テンプレート名、自動保存
 
+## 関連プロジェクト
+
+| リポジトリ | パッケージ | 役割 |
+| --- | --- | --- |
+| [pdfjs_template_core](https://github.com/ChooseChoiceNet/pdfjs_template_core) | `@pdfjs-template/core` | テンプレート（`.pdfjs`）の読み書きと PDF の生成。UI を持たないライブラリ |
+| **pdfjs_template_designer** （このリポジトリ） | `@pdfjs-template/designer` | テンプレートを GUI で作る React コンポーネント。PDF の生成とプレビューに core を使う |
+| [pdfjs_template_designer_extension](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension) | VS Code / Cursor 拡張 | `.pdfjs` をエディターで開くとデザイナー（designer）が起動する。PDF の出力には core を使う |
+
+依存の向き: `core` ← `designer` ← 拡張（拡張は designer と core を同梱してビルドします）。
+
 ## インストール
 
+npm には公開していないため、GitHub から入れます（`#main` は最新。リリースのタグを指定するときは `#v0.1.0` の形）。
+
 ```bash
-npm install @pdfjs-template/designer @pdfjs-template/core pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_designer#main pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
 ```
+
+- パッケージ名は `@pdfjs-template/designer` です
+- [`@pdfjs-template/core`](https://github.com/ChooseChoiceNet/pdfjs_template_core) は依存関係として GitHub から自動で入ります
+- `pdfjs-dist`（プレビュー）・`react` / `react-dom`（18 以降）・`pdf-lib` / `@pdf-lib/fontkit`（PDF 生成）は peerDependencies なので一緒に入れてください
+- TypeScript のソース（`src/index.ts`）と CSS をそのまま公開しています。Vite などのバンドラーで使ってください
+- 日本語フォント（例: [BIZ UDPGothic / BIZ UDPMincho](https://fonts.google.com/?query=BIZ+UDP)、SIL OFL 1.1）のファイルをアプリから配信し、`createBrowserHost` の `fonts` に URL を指定します（下の例）
 
 ## 使い方
 

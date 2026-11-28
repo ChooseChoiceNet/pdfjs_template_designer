@@ -105,7 +105,7 @@ Colors and more can be changed with CSS variables on `.pjd-root`.
 
 ## Embedding in VS Code / Cursor and others
 
-The [VS Code extension](../../../pdfjs-template-vscode) is a working example.
+The [VS Code extension](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension) is a working example.
 
 1. On the extension side, register a `CustomTextEditorProvider` for `.pdfjs` and load the designer bundle (React + CSS) in the webview
 2. In the webview, implement a `DesignerHost` that forwards to the extension via `postMessage`

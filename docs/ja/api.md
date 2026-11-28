@@ -105,7 +105,7 @@ const host: DesignerHost = { ...myHost, ...browserSystemFonts() }
 
 ## VS Code / Cursor などに組み込む
 
-[VS Code 拡張](../../../pdfjs-template-vscode) が実装例です。
+[VS Code 拡張](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension) が実装例です。
 
 1. 拡張側で `.pdfjs` 用の `CustomTextEditorProvider` を登録し、Webview にこのデザイナーのバンドル（React + CSS）を読み込む
 2. Webview 内では、`postMessage` で拡張側に処理を委譲する `DesignerHost` を実装する

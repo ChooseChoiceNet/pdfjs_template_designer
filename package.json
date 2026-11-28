@@ -12,7 +12,7 @@
   "files": ["src"],
   "sideEffects": ["*.css"],
   "dependencies": {
-    "@pdfjs-template/core": "0.1.0"
+    "@pdfjs-template/core": "github:ChooseChoiceNet/pdfjs_template_core#v0.1.0"
   },
   "peerDependencies": {
     "pdfjs-dist": ">=5",
