@@ -32,10 +32,10 @@ UI ライブラリには依存せず、スタイルは同梱の CSS（`.pjd-` �
 
 ## インストール
 
-npm には公開していないため、GitHub から入れます（`#main` は最新。リリースのタグを指定するときは `#v0.1.0` の形）。
+npm には公開していないため、GitHub から入れます（`#v0.1.0` はタグ。`#main` で最新）。
 
 ```bash
-npm install github:ChooseChoiceNet/pdfjs_template_designer#main pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_designer#v0.1.0 pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
 ```
 
 - パッケージ名は `@pdfjs-template/designer` です

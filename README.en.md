@@ -32,10 +32,10 @@ Dependencies: `core` ← `designer` ← the extension (the extension bundles the
 
 ## Installation
 
-The package is not published on npm; install it from GitHub (`#main` is the latest; to pin a release tag, use the `#v0.1.0` form).
+The package is not published on npm; install it from GitHub (`#v0.1.0` is a tag; use `#main` for the latest).
 
 ```bash
-npm install github:ChooseChoiceNet/pdfjs_template_designer#main pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_designer#v0.1.0 pdfjs-dist react react-dom pdf-lib @pdf-lib/fontkit
 ```
 
 - The package name is `@pdfjs-template/designer`
