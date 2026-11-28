@@ -1,0 +1,22 @@
+{
+  "name": "@pdfjs-template/designer",
+  "version": "0.1.0",
+  "description": "GUI designer (React) for pdfjs-template, for browsers and VS Code / Cursor webviews / pdfjs-template の GUI デザイナー（React）",
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src"],
+  "sideEffects": ["*.css"],
+  "dependencies": {
+    "@pdfjs-template/core": "0.1.0"
+  },
+  "peerDependencies": {
+    "pdfjs-dist": ">=5",
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}
