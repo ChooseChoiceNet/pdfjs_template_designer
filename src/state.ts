@@ -8,6 +8,8 @@ import {
   tableDesignSize,
   type Part,
   type Section,
+  type TableLine,
+  type TablePart,
   type TemplateDesign,
 } from '@pdfjs-template/core'
 import { useCallback, useMemo, useReducer } from 'react'
@@ -239,9 +241,32 @@ export type SectionFit = 'fullWidth' | 'centerH' | 'centerV'
 /** Body width of a section (mm) */
 export const sectionWidth = (d: TemplateDesign) => pageSizeMm(d.page).width - d.page.margin.left - d.page.margin.right
 
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+/**
+ * Scale a table's columns so that it is `W` wide, keeping their ratio, and put it at the left edge.
+ * Horizontal: the field columns (the last one takes the rounding). Vertical: the header / footer columns and the data column width.
+ */
+function fitTableWidth(t: TablePart, W: number): TablePart {
+  const cur = tableDesignSize(t).w
+  if (!(cur > 0)) return movePart(t, 0, t.y)
+  const k = W / cur
+  let next: TablePart
+  if (t.direction === 'horizontal') {
+    const sizes = t.columns.map((c) => r2(c.size * k))
+    sizes[sizes.length - 1] = r2(W - sizes.slice(0, -1).reduce((a, b) => a + b, 0))
+    next = { ...t, columns: t.columns.map((c, i) => ({ ...c, size: sizes[i] })) }
+  } else {
+    const scale = (ls: TableLine[]) => ls.map((l) => ({ ...l, size: r2(l.size * k) }))
+    next = { ...t, header: scale(t.header), footer: scale(t.footer), rowSize: r2(t.rowSize * k) }
+  }
+  const size = tableDesignSize(next)
+  return { ...next, x: 0, w: size.w, h: size.h }
+}
+
 /**
  * Fit parts to the section.
- * fullWidth = full width (tables are sized by their columns, so they are centered instead) / centerH = center horizontally / centerV = center vertically.
+ * fullWidth = full width (tables scale their columns, keeping their ratio) / centerH = center horizontally / centerV = center vertically.
  * With several parts, the group (the selection's bounding box) is centered as a whole and the arrangement is kept.
  */
 export function fitToSection(d: TemplateDesign, sectionId: string, ids: string[], op: SectionFit): TemplateDesign {
@@ -252,7 +277,7 @@ export function fitToSection(d: TemplateDesign, sectionId: string, ids: string[]
     const next = new Map<string, Part>()
     if (op === 'fullWidth') {
       for (const p of sel) {
-        if (p.type === 'table') next.set(p.id, movePart(p, Math.max(0, (W - p.w) / 2), p.y))
+        if (p.type === 'table') next.set(p.id, fitTableWidth(p, W))
         else if (p.type === 'line') {
           // Stretch lines horizontally to the body width (vertical lines are centered)
           const k = p.w > 0 ? W / p.w : 0

@@ -4,7 +4,7 @@ import { fitToSection, type SectionFit } from './state'
 import { useT, type MessageKey } from './i18n'
 
 const OPS: [SectionFit, string, MessageKey, MessageKey][] = [
-  ['fullWidth', '⟷', '幅いっぱい', 'セクションの幅いっぱいに広げる（表は列幅で決まるので左右中央へ）'],
+  ['fullWidth', '⟷', '幅いっぱい', 'セクションの幅いっぱいに広げる（表は列の比率を保って広げる）'],
   ['centerH', '⇹', '左右中央', 'セクションの左右中央に置く'],
   ['centerV', '⇳', '上下中央', 'セクションの上下中央に置く'],
 ]

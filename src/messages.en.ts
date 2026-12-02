@@ -262,7 +262,7 @@ export const en = {
   /* ---------- Fit to section ---------- */
   'セクション内': 'In section',
   '幅いっぱい': 'Full width',
-  'セクションの幅いっぱいに広げる（表は列幅で決まるので左右中央へ）': 'Stretch to the section width (tables are centered, as their width follows the columns)',
+  'セクションの幅いっぱいに広げる（表は列の比率を保って広げる）': 'Stretch to the section width (tables keep the ratio of their columns)',
   'セクションの左右中央に置く': 'Center horizontally in the section',
   'セクションの上下中央に置く': 'Center vertically in the section',
   '中央へは選んだパーツをまとめて動かします（並びはそのまま）。幅いっぱいはパーツごとに広げます。':

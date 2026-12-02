@@ -38,7 +38,7 @@ Drag the bottom edge of a section (top edge for the footer) to change its height
 
 | Button | Effect |
 | --- | --- |
-| Full width (幅いっぱい) | Move to the left edge and stretch to the section width (tables are centered since their size comes from the columns; lines are stretched horizontally) |
+| Full width (幅いっぱい) | Move to the left edge and stretch to the section width (tables scale their columns, keeping their ratio; lines are stretched horizontally) |
 | Center horizontally / vertically (左右中央 / 上下中央) | Center in the section. With several parts, the group moves as a whole and keeps its arrangement |
 
 ### Stacking order
