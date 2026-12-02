@@ -13,6 +13,7 @@ import {
   type Section,
   type SectionKind,
   type ShapeKind,
+  type TablePart,
   type TemplateDesign,
 } from '@pdfjs-template/core'
 import { fitSize, isImageFile, loadImageFile } from './imageFile'
@@ -380,6 +381,45 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
     )
   }
 
+  /**
+   * Drag a column boundary in the table header. `i` = the column left of (above, in a vertical table) the boundary.
+   * The columns after it move along; with Shift the width is traded with the next column, so the table keeps its width.
+   */
+  const startColResize = (e: RPointerEvent, s: Section, t: TablePart, i: number) => {
+    if (e.button !== 0) return
+    const base = designRef.current
+    const MIN = 3
+    const vertical = t.direction === 'vertical'
+    const sizes = t.columns.map((c) => c.size)
+    const before = sizes.slice(0, i).reduce((a, b) => a + b, 0)
+    const total = sizes.reduce((a, b) => a + b, 0)
+    const origin = vertical ? t.y : t.x
+    const r2 = (v: number) => Math.round(v * 100) / 100
+    beginPointer(
+      e,
+      (dx, dy, ev) => {
+        let edge = origin + before + sizes[i] + (vertical ? dy : dx)
+        if (!noSnapKey(ev)) edge = vertical ? snapY(edge, s.id) : snapX(edge)
+        let size = edge - origin - before
+        const trade = ev.shiftKey && i < sizes.length - 1
+        if (trade) size = Math.max(MIN, Math.min(size, sizes[i] + sizes[i + 1] - MIN))
+        else {
+          // A horizontal table stays inside the section width
+          const max = vertical ? Infinity : innerW - t.x - (total - sizes[i])
+          size = Math.max(MIN, Math.min(size, Math.max(MIN, max)))
+        }
+        size = r2(size)
+        const next = [...sizes]
+        if (trade) next[i + 1] = r2(sizes[i] + sizes[i + 1] - size)
+        next[i] = size
+        const at = origin + before + size
+        setGuides(vertical ? { sectionId: s.id, y: at } : { sectionId: s.id, x: at })
+        return updatePart(base, s.id, t.id, (q) => ({ ...(q as TablePart), columns: (q as TablePart).columns.map((c, j) => ({ ...c, size: next[j] })) }))
+      },
+      () => setGuides(null),
+    )
+  }
+
   /** Drag a line end (connects when brought near a corner, edge midpoint or center of another part) */
   const startEndDrag = (e: RPointerEvent, s: Section, line: LinePart, which: 'start' | 'end') => {
     const sectionEl = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-section-id]')!
@@ -575,6 +615,7 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
                     title={L.part[p.type]}
                   >
                     <PartView part={p} design={design} scale={scale} selectedCell={single ? selection.cell : undefined} />
+                    {single && p.type === 'table' && <ColumnHandles t={p} scale={scale} title={tr('ドラッグで列幅を変更（Shift: 隣の列と幅をやり取り / {key}: グリッドに合わせない）', { key: NO_SNAP_LABEL })} onStart={(e, i) => startColResize(e, s, p, i)} />}
                     {single && p.type !== 'table' && (
                       <>
                         <span className="pjd-handle is-e" onPointerDown={(e) => startResize(e, s, p, 'e')} />
@@ -608,6 +649,23 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
         <div className="pjd-body-bottom" style={{ top: bodyBottom * scale, left: m.left * scale, width: innerW * scale }} />
       </div>
     </div>
+  )
+}
+
+/** Grab areas on the column boundaries of a table's header (the whole table when it has no header) */
+function ColumnHandles({ t, scale, title, onStart }: { t: TablePart; scale: number; title: string; onStart: (e: RPointerEvent, i: number) => void }) {
+  const vertical = t.direction === 'vertical'
+  const head = t.header.reduce((a, l) => a + l.size, 0)
+  const band = (head > 0 ? head : vertical ? t.w : t.h) * scale
+  let at = 0
+  return (
+    <>
+      {t.columns.map((c, i) => {
+        at += c.size
+        const pos: CSSProperties = vertical ? { top: at * scale, left: 0, width: band } : { left: at * scale, top: 0, height: band }
+        return <span key={c.id} className={'pjd-col-handle' + (vertical ? ' is-row' : '')} style={pos} title={title} onPointerDown={(e) => onStart(e, i)} />
+      })}
+    </>
   )
 }
 

@@ -330,6 +330,8 @@ export const en = {
   '読み込めません': 'Cannot read the file',
   '画像として読み込めません': 'Cannot read the file as an image',
 
+  'ドラッグで列幅を変更（Shift: 隣の列と幅をやり取り / {key}: グリッドに合わせない）': 'Drag to change the column width (Shift: trade width with the next column / {key}: ignore the grid)',
+
   /* ---------- Part view ---------- */
   'データ: {field}': 'Data: {field}',
   '画像を選択': 'Choose an image',

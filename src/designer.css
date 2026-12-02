@@ -466,6 +466,24 @@
   bottom: -5px;
   cursor: nwse-resize;
 }
+/* Column boundaries of a selected table's header: drag to change the column width */
+.pjd-col-handle {
+  position: absolute;
+  width: 8px;
+  margin-left: -4px;
+  cursor: col-resize;
+  z-index: 3;
+}
+.pjd-col-handle.is-row {
+  width: auto;
+  height: 8px;
+  margin-left: 0;
+  margin-top: -4px;
+  cursor: row-resize;
+}
+.pjd-col-handle:hover {
+  background: rgba(47, 125, 225, 0.35);
+}
 .pjd-text {
   pointer-events: none;
 }

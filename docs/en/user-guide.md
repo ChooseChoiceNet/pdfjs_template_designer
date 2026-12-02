@@ -28,6 +28,7 @@ Drag the bottom edge of a section (top edge for the footer) to change its height
 - Drag from the toolbox onto a section. Image files can also be dropped directly onto the canvas
 - Drag to move; use the right / bottom / bottom-right handles to resize
 - Releasing over another section moves the part to that section
+- With a table selected, drag a column boundary in its header to change the column width (the following columns move; with Shift the width is traded with the next column and the table keeps its width)
 - Click a table cell to set its style, spans and image / shape
   - A cell's image / shape can fill the cell or be given a size and position (width / height, position in the cell, offset) with the text over it or above / below / left / right of it
 - Texts can contain `{{name}}` / `{{name|format}}`
