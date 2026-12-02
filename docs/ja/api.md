@@ -15,12 +15,14 @@
 | `host` | `DesignerHost` | 必須。ファイル入出力・フォントなどの環境依存の処理 |
 | `initialDesign` | `TemplateDesign` | 初期テンプレート。省略時は `host.storage` の自動保存 → サンプルの順 |
 | `onChange` | `(design: TemplateDesign) => void` | 変更のたびに呼ばれる（文書の更新など） |
-| `locale` | `'ja' \| 'en'` | 画面の言語。既定は `'ja'`。新しいパーツの既定の文字・サンプルの言語にも使う |
+| `locale` | `'ja' \| 'en'` | 画面の言語。指定するとその言語で表示し、言語の切り替えトグルは出さない。新しいパーツの既定の文字・サンプルの言語にも使う |
+| `defaultLocale` | `'ja' \| 'en'` | `locale` を省略したときの最初の言語（トグルで最後に選んだ言語 → これ → ブラウザの言語の順） |
+| `onLocaleChange` | `(locale) => void` | トグルで言語を切り替えたときに呼ばれる |
 | `className` / `style` | | ルート要素（`.pjd-root`）に付ける |
 
 - 外から内容を差し替えるときは、`key` を変えて再マウントしてください（`initialDesign` は初回だけ使います）
 - 高さは親要素に合わせて指定してください（`style={{ height: '100%' }}` など）
-- `locale` は省略すると日本語です（ブラウザの言語には自動で合わせません）。合わせるときは `resolveLocale(navigator.language)` を渡してください。`resolveLocale(lang)` は `en` / `en-US` などなら `'en'`、それ以外は `'ja'` を返します。対応言語の一覧は `LOCALES`
+- `locale` を省略するとツールバーに言語の切り替えトグル（日本語 / English）が出ます。選んだ言語はブラウザ（localStorage の `pdfjs-template-designer.locale`）に記憶し、`loadLocaleChoice()` で読めます。言語を固定するときは `locale` を渡してください（ブラウザの言語に合わせて固定するなら `resolveLocale(navigator.language)`）。`resolveLocale(lang)` は `en` / `en-US` などなら `'en'`、それ以外は `'ja'` を返します。対応言語の一覧は `LOCALES`
 - 画面の文言は `src/messages.en.ts` にあります（キーは日本語の原文。`tr()` に英訳の無い文言を渡すと型エラーになります）
 
 ## `DesignerHost`

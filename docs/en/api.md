@@ -15,12 +15,14 @@ The designer React component.
 | `host` | `DesignerHost` | Required. Environment-specific operations such as file I/O and fonts |
 | `initialDesign` | `TemplateDesign` | Initial template. When omitted: the autosave in `host.storage`, then a sample |
 | `onChange` | `(design: TemplateDesign) => void` | Called on every change (e.g. to update a document) |
-| `locale` | `'ja' \| 'en'` | UI language. Default `'ja'`. Also used for the default texts of new parts and for the sample |
+| `locale` | `'ja' \| 'en'` | UI language. When given, the UI stays in it and the language toggle is hidden. Also used for the default texts of new parts and for the sample |
+| `defaultLocale` | `'ja' \| 'en'` | First language when `locale` is omitted (the last choice of the toggle, then this, then the browser language) |
+| `onLocaleChange` | `(locale) => void` | Called when the user switches the language with the toggle |
 | `className` / `style` | | Applied to the root element (`.pjd-root`) |
 
 - To replace the content from outside, remount with a new `key` (`initialDesign` is used only once)
 - Give the component a height that fits its parent (e.g. `style={{ height: '100%' }}`)
-- Without `locale` the UI is Japanese (it does not follow the browser language by itself). To follow it, pass `resolveLocale(navigator.language)`: `resolveLocale(lang)` returns `'en'` for `en`, `en-US`, etc. and `'ja'` otherwise. `LOCALES` lists the supported locales
+- Without `locale` the toolbar shows a language toggle (日本語 / English). The choice is kept in the browser (localStorage `pdfjs-template-designer.locale`) and can be read with `loadLocaleChoice()`. To fix the language, pass `locale` (to fix it to the browser language, `resolveLocale(navigator.language)`): `resolveLocale(lang)` returns `'en'` for `en`, `en-US`, etc. and `'ja'` otherwise. `LOCALES` lists the supported locales
 - UI texts live in `src/messages.en.ts` (keys are the Japanese source texts; passing `tr()` a text without an English entry is a type error)
 
 ## `DesignerHost`

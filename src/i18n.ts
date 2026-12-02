@@ -17,6 +17,29 @@ export type Translate = (key: MessageKey, vars?: Vars) => string
 
 export const LOCALES: readonly Locale[] = ['ja', 'en']
 
+/** Names of the languages in their own language (labels of the language toggle) */
+export const LOCALE_NAMES: Record<Locale, string> = { ja: '日本語', en: 'English' }
+
+const LOCALE_KEY = 'pdfjs-template-designer.locale'
+
+/** The language last chosen with the toggle, if any */
+export function loadLocaleChoice(): Locale | null {
+  try {
+    const v = localStorage.getItem(LOCALE_KEY)
+    return v && (LOCALES as readonly string[]).includes(v) ? (v as Locale) : null
+  } catch {
+    return null
+  }
+}
+
+export function saveLocaleChoice(locale: Locale): void {
+  try {
+    localStorage.setItem(LOCALE_KEY, locale)
+  } catch {
+    // Storage may be unavailable (private mode, sandboxed frames)
+  }
+}
+
 /** Pick a supported locale from a language tag such as `navigator.language` or `vscode.env.language` ('ja' unless it is English) */
 export function resolveLocale(lang: string | undefined | null): Locale {
   return lang && /^en\b/i.test(lang) ? 'en' : 'ja'

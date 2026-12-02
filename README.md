@@ -6,7 +6,7 @@ PDF テンプレート（`.pdfjs`）を GUI で作る React コンポーネン�
 PDF の生成は [`@pdfjs-template/core`](https://github.com/ChooseChoiceNet/pdfjs_template_core)、プレビューは [PDF.js（pdfjs-dist）](https://github.com/mozilla/pdf.js) を使います。
 UI ライブラリには依存せず、スタイルは同梱の CSS（`.pjd-` 接頭辞）だけで完結します。ブラウザのほか、VS Code / Cursor の Webview でも動きます（[拡張](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension)）。
 
-> 画面は日本語（既定）と英語に対応しています。英語にするときは `locale="en"` を渡してください。
+> 画面は日本語と英語に対応しています。`locale` を渡すとその言語で表示し、渡さなければツールバーの切り替えトグルで選べます。
 
 ## 主な機能
 
@@ -72,7 +72,7 @@ export function App() {
 }
 ```
 
-画面の言語: `locale` に `'ja'`（既定）か `'en'` を指定します。新しいパーツの既定の文字とサンプルのテンプレートの言語も切り替わります。ブラウザの言語に合わせるときは `resolveLocale` を使います（`en*` なら英語、それ以外は日本語）。
+画面の言語: `locale` に `'ja'` か `'en'` を指定すると、その言語で表示し、言語の切り替えトグルは出しません。省略するとツールバーにトグル（日本語 / English）が出ます（最初は前回選んだ言語、なければブラウザの言語）。新しいパーツの既定の文字とサンプルのテンプレートの言語も切り替わります。ブラウザの言語に固定するときは `resolveLocale` を使います（`en*` なら英語、それ以外は日本語）。
 
 ```tsx
 import { resolveLocale } from '@pdfjs-template/designer'

@@ -26,7 +26,7 @@ import { Preview } from './Preview'
 import { findPart, movePartZ, orderSections, selectedIds, updateSection, useDesignHistory, type Selection } from './state'
 import { Toolbox } from './Toolbox'
 import { VariablesPanel, type DataTarget } from './VariablesPanel'
-import { getI18n, I18nContext, type Locale } from './i18n'
+import { getI18n, I18nContext, loadLocaleChoice, LOCALE_NAMES, LOCALES, resolveLocale, saveLocaleChoice, type Locale } from './i18n'
 import { useBackgroundImage } from './Background'
 import './designer.css'
 
@@ -37,11 +37,19 @@ export interface PdfTemplateDesignerProps {
   /** Called on every change (e.g. to update the document in a VS Code custom editor) */
   onChange?: (design: TemplateDesign) => void
   /**
-   * UI language: 'ja' (Japanese) or 'en' (English). Default 'ja'.
+   * UI language: 'ja' (Japanese) or 'en' (English).
    * It also picks the language of the default texts of new parts and of the sample template.
-   * To follow the browser, pass `resolveLocale(navigator.language)`.
+   * When given, the designer is shown in this language and the language toggle is hidden.
+   * When omitted, the toolbar shows a toggle (日本語 / English); see `defaultLocale`.
    */
   locale?: Locale
+  /**
+   * First language when `locale` is omitted. The user's last choice of the toggle (kept in localStorage)
+   * comes first; then this; then the browser's language.
+   */
+  defaultLocale?: Locale
+  /** Called when the user switches the language with the toggle */
+  onLocaleChange?: (locale: Locale) => void
   /** File extension used when saving / opening templates (default ".pdfjs") */
   fileExtension?: string
   className?: string
@@ -53,7 +61,25 @@ type Tab = 'props' | 'page' | 'vars'
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
 
-export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'ja', fileExtension = TEMPLATE_EXTENSION, className, style }: PdfTemplateDesignerProps) {
+export function PdfTemplateDesigner({
+  host,
+  initialDesign,
+  onChange,
+  locale: fixedLocale,
+  defaultLocale,
+  onLocaleChange,
+  fileExtension = TEMPLATE_EXTENSION,
+  className,
+  style,
+}: PdfTemplateDesignerProps) {
+  const [chosenLocale, setChosenLocale] = useState<Locale>(() => loadLocaleChoice() ?? defaultLocale ?? resolveLocale(navigator.language))
+  const locale = fixedLocale ?? chosenLocale
+  const switchLocale = (l: Locale) => {
+    if (l === locale) return
+    setChosenLocale(l)
+    saveLocaleChoice(l)
+    onLocaleChange?.(l)
+  }
   const i18n = getI18n(locale)
   const { tr, tx, L } = i18n
   const h = useDesignHistory(() => {
@@ -360,6 +386,22 @@ export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'j
         <button type="button" className="pjd-btn is-primary" onClick={() => setPreview(true)}>
           {tr('プレビュー')}
         </button>
+        {!fixedLocale && (
+          <div className="pjd-lang" role="group" aria-label={tr('表示言語')}>
+            {LOCALES.map((l) => (
+              <button
+                key={l}
+                type="button"
+                lang={l}
+                className={'pjd-toggle' + (l === locale ? ' is-on' : '')}
+                aria-pressed={l === locale}
+                onClick={() => switchLocale(l)}
+              >
+                {LOCALE_NAMES[l]}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {message && (
         <div className={'pjd-message' + (message.error ? ' is-error' : '')} onClick={() => setMessage(null)}>

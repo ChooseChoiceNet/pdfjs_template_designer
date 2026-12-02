@@ -2,13 +2,13 @@
 
 **English** | [日本語](../ja/user-guide.md) ・ [Back to README](../../README.en.md)
 
-> The UI is available in English and Japanese (`locale` prop, see the [API](./api.md)). The labels of the Japanese UI are given in parentheses, e.g. "Preview (プレビュー)".
+> The UI is available in English and Japanese: switch with the 日本語 / English toggle at the right of the toolbar (hidden when the app fixes the language with the `locale` prop, see the [API](./api.md)). The labels of the Japanese UI are given in parentheses, e.g. "Preview (プレビュー)".
 
 ## Screen layout
 
 | Area | Contents |
 | --- | --- |
-| Toolbar | New (新規), Sample (サンプル), Open (開く), Save (保存 `.pdfjs`), undo / redo, zoom, grid (方眼), snap interval (吸着), template name (テンプレート名), Dummy data (ダミーデータ), Preview (プレビュー) |
+| Toolbar | New (新規), Sample (サンプル), Open (開く), Save (保存 `.pdfjs`), undo / redo, zoom, grid (方眼), snap interval (吸着), template name (テンプレート名), Dummy data (ダミーデータ), Preview (プレビュー), language toggle (日本語 / English; hidden when the host app fixes the language) |
 | Left (toolbox) | Sections, parts and shapes. Drag onto the page or double-click to add |
 | Center (canvas) | The paper, where sections and parts are placed |
 | Right (panel) | Properties (プロパティ) of the selected part / section, Page settings (ページ設定), Variables (変数) |

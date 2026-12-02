@@ -336,6 +336,7 @@ export const en = {
 
   /* ---------- Cell borders ---------- */
   'セルの罫線': 'Cell borders',
+  '表示言語': 'Display language',
   '細線': 'Thin',
   '中線': 'Medium',
   '太線': 'Thick',
