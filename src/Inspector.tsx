@@ -22,7 +22,7 @@ import { fitSize } from './imageFile'
 import { MultiInspector } from './MultiInspector'
 import { SectionFitButtons } from './SectionFitButtons'
 import { NO_SNAP_LABEL } from './snap'
-import { findPart, movePartZ, selectedIds, updatePart, updateSection, type CellRef, type Selection, type ZOrder } from './state'
+import { findPart, movePartZ, moveTableColumn, selectedIds, updatePart, updateSection, type CellRef, type Selection, type ZOrder } from './state'
 import { useT, type MessageKey } from './i18n'
 
 interface Props {
@@ -512,16 +512,7 @@ function TableInspector({ t, selection, onSelect, set }: { t: TablePart; selecti
   const moveColumn = (i: number, dir: -1 | 1) => {
     const j = i + dir
     if (j < 0 || j >= t.columns.length) return
-    const sw = <T,>(arr: T[]) => {
-      const a = [...arr]
-      ;[a[i], a[j]] = [a[j], a[i]]
-      return a
-    }
-    patch({
-      columns: sw(t.columns),
-      header: t.header.map((l) => ({ ...l, cells: sw(l.cells) })),
-      footer: t.footer.map((l) => ({ ...l, cells: sw(l.cells) })),
-    })
+    set(moveTableColumn(t, i, j))
   }
   const setColumn = (i: number, c: Partial<TableColumn>) => patch({ columns: t.columns.map((x, j) => (j === i ? { ...x, ...c } : x)) })
   const lines = (band: 'header' | 'footer') => t[band]

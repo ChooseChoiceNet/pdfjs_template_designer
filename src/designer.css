@@ -481,6 +481,40 @@
   margin-top: -4px;
   cursor: row-resize;
 }
+/* Grips above the columns of a selected table: drag to move the column */
+.pjd-col-grip {
+  position: absolute;
+  top: -13px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--pjd-sel);
+  border-radius: 3px 3px 0 0;
+  background: rgba(47, 125, 225, 0.12) radial-gradient(circle, var(--pjd-sel) 1px, transparent 1.5px) center / 5px 4px repeat-x;
+  cursor: grab;
+  z-index: 3;
+}
+.pjd-col-grip.is-row {
+  top: auto;
+  left: -13px;
+  width: 10px;
+  height: auto;
+  border-radius: 3px 0 0 3px;
+  background-size: 4px 5px;
+  background-repeat: repeat-y;
+}
+.pjd-col-grip:hover,
+.pjd-col-grip.is-dragging {
+  background-color: rgba(47, 125, 225, 0.35);
+}
+.pjd-col-grip.is-dragging {
+  cursor: grabbing;
+}
+.pjd-col-moving {
+  position: absolute;
+  background: rgba(47, 125, 225, 0.18);
+  pointer-events: none;
+  z-index: 2;
+}
 .pjd-col-handle:hover {
   background: rgba(47, 125, 225, 0.35);
 }

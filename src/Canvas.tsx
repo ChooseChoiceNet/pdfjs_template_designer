@@ -17,9 +17,9 @@ import {
   type TemplateDesign,
 } from '@pdfjs-template/core'
 import { fitSize, isImageFile, loadImageFile } from './imageFile'
-import { useRef, useState, type CSSProperties, type DragEvent, type PointerEvent as RPointerEvent } from 'react'
+import { Fragment, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent as RPointerEvent } from 'react'
 import { PartView, PX_PER_MM } from './PartView'
-import { orderSections, selectedIds, updatePart, updateSection, type CellRef, type Selection } from './state'
+import { movedIndex, moveTableColumn, orderSections, selectedIds, updatePart, updateSection, type CellRef, type Selection } from './state'
 import { additiveKey, NO_SNAP_LABEL, noSnapKey, snapBox, type Box } from './snap'
 import { useT } from './i18n'
 
@@ -104,6 +104,8 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
   const [linking, setLinking] = useState<{ sectionId: string; lineId: string; hover?: { partId: string; anchor: LineAnchor } } | null>(null)
   /** Snap guide lines (section mm) */
   const [guides, setGuides] = useState<{ sectionId: string; x?: number; y?: number } | null>(null)
+  /** A table column is being dragged to a new position */
+  const [colDrag, setColDrag] = useState<{ partId: string; from: number } | null>(null)
   /** Marquee selection box (section mm) */
   const [marquee, setMarquee] = useState<{ sectionId: string; x: number; y: number; w: number; h: number } | null>(null)
 
@@ -420,6 +422,44 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
     )
   }
 
+  /** Drag a column's grip to another position (the drop point is shown with a guide line) */
+  const startColMove = (e: RPointerEvent, s: Section, t: TablePart, from: number) => {
+    if (e.button !== 0) return
+    const vertical = t.direction === 'vertical'
+    const sizes = t.columns.map((c) => c.size)
+    const starts = sizes.map((_, i) => sizes.slice(0, i).reduce((a, b) => a + b, 0))
+    const origin = vertical ? t.y : t.x
+    const grab = starts[from] + sizes[from] / 2
+    // Insertion slot 0…n (before column k); from / from + 1 = no change
+    let slot = from
+    setColDrag({ partId: t.id, from })
+    beginPointer(
+      e,
+      (dx, dy) => {
+        const at = grab + (vertical ? dy : dx)
+        slot = sizes.length
+        for (let k = 0; k < sizes.length; k++)
+          if (at < starts[k] + sizes[k] / 2) {
+            slot = k
+            break
+          }
+        const edge = origin + (slot < sizes.length ? starts[slot] : starts[sizes.length - 1] + sizes[sizes.length - 1])
+        setGuides(vertical ? { sectionId: s.id, y: edge } : { sectionId: s.id, x: edge })
+        return null
+      },
+      (_ev, moved) => {
+        setGuides(null)
+        setColDrag(null)
+        if (!moved || slot === from || slot === from + 1) return
+        const to = slot > from ? slot - 1 : slot
+        const base = designRef.current
+        onChange(updatePart(base, s.id, t.id, (q) => moveTableColumn(q as TablePart, from, to)))
+        const c = selection.cell
+        onSelect({ sectionId: s.id, partId: t.id, cell: c ? { ...c, field: movedIndex(c.field, from, to) } : undefined })
+      },
+    )
+  }
+
   /** Drag a line end (connects when brought near a corner, edge midpoint or center of another part) */
   const startEndDrag = (e: RPointerEvent, s: Section, line: LinePart, which: 'start' | 'end') => {
     const sectionEl = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-section-id]')!
@@ -615,7 +655,17 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
                     title={L.part[p.type]}
                   >
                     <PartView part={p} design={design} scale={scale} selectedCell={single ? selection.cell : undefined} />
-                    {single && p.type === 'table' && <ColumnHandles t={p} scale={scale} title={tr('ドラッグで列幅を変更（Shift: 隣の列と幅をやり取り / {key}: グリッドに合わせない）', { key: NO_SNAP_LABEL })} onStart={(e, i) => startColResize(e, s, p, i)} />}
+                    {single && p.type === 'table' && (
+                      <ColumnHandles
+                        t={p}
+                        scale={scale}
+                        title={tr('ドラッグで列幅を変更（Shift: 隣の列と幅をやり取り / {key}: グリッドに合わせない）', { key: NO_SNAP_LABEL })}
+                        gripTitle={tr('ドラッグで列の場所を移動')}
+                        dragging={colDrag?.partId === p.id ? colDrag.from : undefined}
+                        onStart={(e, i) => startColResize(e, s, p, i)}
+                        onGrip={(e, i) => startColMove(e, s, p, i)}
+                      />
+                    )}
                     {single && p.type !== 'table' && (
                       <>
                         <span className="pjd-handle is-e" onPointerDown={(e) => startResize(e, s, p, 'e')} />
@@ -653,7 +703,24 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
 }
 
 /** Grab areas on the column boundaries of a table's header (the whole table when it has no header) */
-function ColumnHandles({ t, scale, title, onStart }: { t: TablePart; scale: number; title: string; onStart: (e: RPointerEvent, i: number) => void }) {
+function ColumnHandles({
+  t,
+  scale,
+  title,
+  gripTitle,
+  dragging,
+  onStart,
+  onGrip,
+}: {
+  t: TablePart
+  scale: number
+  title: string
+  gripTitle: string
+  /** Index of the column being moved */
+  dragging?: number
+  onStart: (e: RPointerEvent, i: number) => void
+  onGrip: (e: RPointerEvent, i: number) => void
+}) {
   const vertical = t.direction === 'vertical'
   const head = t.header.reduce((a, l) => a + l.size, 0)
   const band = (head > 0 ? head : vertical ? t.w : t.h) * scale
@@ -661,10 +728,34 @@ function ColumnHandles({ t, scale, title, onStart }: { t: TablePart; scale: numb
   return (
     <>
       {t.columns.map((c, i) => {
+        const start = at
         at += c.size
         const pos: CSSProperties = vertical ? { top: at * scale, left: 0, width: band } : { left: at * scale, top: 0, height: band }
-        return <span key={c.id} className={'pjd-col-handle' + (vertical ? ' is-row' : '')} style={pos} title={title} onPointerDown={(e) => onStart(e, i)} />
+        // Grip just outside the table (above a horizontal table, left of a vertical one)
+        const grip: CSSProperties = vertical ? { top: start * scale, height: c.size * scale } : { left: start * scale, width: c.size * scale }
+        return (
+          <Fragment key={c.id}>
+            <span
+              className={'pjd-col-grip' + (vertical ? ' is-row' : '') + (dragging === i ? ' is-dragging' : '')}
+              style={grip}
+              title={gripTitle}
+              onPointerDown={(e) => onGrip(e, i)}
+            />
+            <span className={'pjd-col-handle' + (vertical ? ' is-row' : '')} style={pos} title={title} onPointerDown={(e) => onStart(e, i)} />
+          </Fragment>
+        )
       })}
+      {dragging !== undefined && (
+        // Shade the column being moved
+        <span
+          className="pjd-col-moving"
+          style={
+            vertical
+              ? { top: t.columns.slice(0, dragging).reduce((a, c) => a + c.size, 0) * scale, height: t.columns[dragging].size * scale, left: 0, right: 0 }
+              : { left: t.columns.slice(0, dragging).reduce((a, c) => a + c.size, 0) * scale, width: t.columns[dragging].size * scale, top: 0, bottom: 0 }
+          }
+        />
+      )}
     </>
   )
 }

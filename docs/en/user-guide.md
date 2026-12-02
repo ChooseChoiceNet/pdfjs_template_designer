@@ -29,6 +29,7 @@ Drag the bottom edge of a section (top edge for the footer) to change its height
 - Drag to move; use the right / bottom / bottom-right handles to resize
 - Releasing over another section moves the part to that section
 - With a table selected, drag a column boundary in its header to change the column width (the following columns move; with Shift the width is traded with the next column and the table keeps its width)
+- With a table selected, grips appear above its columns (left of the rows in a vertical table). Drag a grip to move the column (its header / footer cells move with it)
 - Click a table cell to set its style, spans and image / shape
   - A cell's image / shape can fill the cell or be given a size and position (width / height, position in the cell, offset) with the text over it or above / below / left / right of it
 - Texts can contain `{{name}}` / `{{name|format}}`

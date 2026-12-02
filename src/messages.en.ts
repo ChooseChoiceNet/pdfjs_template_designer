@@ -332,6 +332,8 @@ export const en = {
 
   'ドラッグで列幅を変更（Shift: 隣の列と幅をやり取り / {key}: グリッドに合わせない）': 'Drag to change the column width (Shift: trade width with the next column / {key}: ignore the grid)',
 
+  'ドラッグで列の場所を移動': 'Drag to move the column',
+
   /* ---------- Part view ---------- */
   'データ: {field}': 'Data: {field}',
   '画像を選択': 'Choose an image',

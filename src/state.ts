@@ -1,5 +1,6 @@
 import {
   detectVariables,
+  layoutBand,
   lineBox,
   movePart,
   pageSizeMm,
@@ -8,6 +9,7 @@ import {
   tableDesignSize,
   type Part,
   type Section,
+  type TableCell,
   type TableLine,
   type TablePart,
   type TemplateDesign,
@@ -234,6 +236,65 @@ export function applyDiff<T>(target: T, before: unknown, after: unknown): T {
     else out[k] = a[k]
   }
   return out as T
+}
+
+/** Move a table column (with its header / footer cells) from index `from` to index `to` (positions in the result) */
+export function moveTableColumn(t: TablePart, from: number, to: number): TablePart {
+  const n = t.columns.length
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) return t
+  const order = t.columns.map((_, i) => i)
+  const [x] = order.splice(from, 1)
+  order.splice(to, 0, x)
+  return {
+    ...t,
+    columns: order.map((i) => t.columns[i]),
+    header: reorderBand(t.header, order),
+    footer: reorderBand(t.footer, order),
+  }
+}
+
+/**
+ * Reorder the cells of header / footer lines (`order` = original field indices in their new order), keeping merged cells:
+ * a merged cell spans the run of columns it still covers next to each other (the first run, when the move splits it;
+ * the rest become plain cells).
+ */
+function reorderBand(lines: TableLine[], order: number[]): TableLine[] {
+  const n = order.length
+  // Owner of every position (line, field) = the cell drawn there
+  const owner = lines.map(() => Array.from({ length: n }, () => ''))
+  for (const g of layoutBand(lines, n))
+    for (let a = 0; a < g.lineSpan; a++) for (let b = 0; b < g.fieldSpan; b++) owner[g.line + a][g.field + b] = `${g.line},${g.field}`
+  const plain = (c: TableCell | undefined): TableCell => {
+    const { colSpan: _c, rowSpan: _r, ...rest } = c ?? { text: '' }
+    return rest
+  }
+  return lines.map((l, li) => {
+    const cells: TableCell[] = []
+    const placed = new Set<string>()
+    for (let j = 0; j < n; ) {
+      const key = owner[li][order[j]]
+      let len = 1
+      while (j + len < n && owner[li][order[j + len]] === key) len++
+      const [ol, of] = key.split(',').map(Number)
+      // The merged cell's own content goes only to its first run; its old position elsewhere becomes an empty cell
+      const at = (p: number): TableCell => (ol === li && p === of ? { text: '' } : plain(l.cells[p]))
+      if (ol === li && !placed.has(key)) {
+        placed.add(key)
+        cells.push({ ...plain(l.cells[of]), colSpan: len > 1 ? len : undefined, rowSpan: l.cells[of]?.rowSpan })
+        for (let k = 1; k < len; k++) cells.push(at(order[j + k]))
+      } else for (let k = 0; k < len; k++) cells.push(at(order[j + k]))
+      j += len
+    }
+    return { ...l, cells }
+  })
+}
+
+/** Where index `i` ends up after moving `from` to `to` */
+export function movedIndex(i: number, from: number, to: number): number {
+  if (i === from) return to
+  if (from < to && i > from && i <= to) return i - 1
+  if (to < from && i >= to && i < from) return i + 1
+  return i
 }
 
 export type SectionFit = 'fullWidth' | 'centerH' | 'centerV'
