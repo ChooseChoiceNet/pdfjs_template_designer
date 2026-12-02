@@ -143,7 +143,7 @@ export function GraphicEdit({ value, onChange, body }: { value: CellGraphic | un
           </Row>
           {value.place === 'box' && <BoxPlaceEdit value={value} set={set} />}
           <Row label={tr('セル内の余白')}>
-            <Num value={value.inset ?? 0.5} min={0} step={0.5} onChange={(inset) => set({ inset })} suffix="mm" />
+            <Num value={value.inset ?? 0.5} min={0} step={0.1} onChange={(inset) => set({ inset })} suffix="mm" />
           </Row>
         </>
       )}
@@ -159,8 +159,8 @@ function BoxPlaceEdit({ value, set }: { value: CellGraphic; set: (patch: Partial
     <>
       <Row label={tr('幅 / 高さ')}>
         <span className="pjd-inline">
-          <Num value={value.w ?? 10} min={0.5} step={0.5} onChange={(w) => set({ w })} suffix="mm" />
-          <Num value={value.h ?? 10} min={0.5} step={0.5} onChange={(h) => set({ h })} suffix="mm" />
+          <Num value={value.w ?? 10} min={0.5} step={0.1} onChange={(w) => set({ w })} suffix="mm" />
+          <Num value={value.h ?? 10} min={0.5} step={0.1} onChange={(h) => set({ h })} suffix="mm" />
         </span>
       </Row>
       <Row label={tr('横位置')}>
@@ -195,8 +195,8 @@ function BoxPlaceEdit({ value, set }: { value: CellGraphic; set: (patch: Partial
       </Row>
       <Row label={tr('ずらす（右 / 下）')}>
         <span className="pjd-inline">
-          <Num value={value.dx ?? 0} step={0.5} onChange={(dx) => set({ dx: dx || undefined })} suffix="mm" />
-          <Num value={value.dy ?? 0} step={0.5} onChange={(dy) => set({ dy: dy || undefined })} suffix="mm" />
+          <Num value={value.dx ?? 0} step={0.1} onChange={(dx) => set({ dx: dx || undefined })} suffix="mm" />
+          <Num value={value.dy ?? 0} step={0.1} onChange={(dy) => set({ dy: dy || undefined })} suffix="mm" />
         </span>
       </Row>
       <Row label={tr('文字の位置')}>
@@ -216,7 +216,7 @@ function BoxPlaceEdit({ value, set }: { value: CellGraphic; set: (patch: Partial
       </Row>
       {textPos !== 'over' && (
         <Row label={tr('図との間隔')}>
-          <Num value={value.gap ?? 1} min={0} step={0.5} onChange={(gap) => set({ gap })} suffix="mm" />
+          <Num value={value.gap ?? 1} min={0} step={0.1} onChange={(gap) => set({ gap })} suffix="mm" />
         </Row>
       )}
       <p className="pjd-note">{tr('位置はセル内の余白の内側が基準です。ずらす量は右・下がプラスです。')}</p>

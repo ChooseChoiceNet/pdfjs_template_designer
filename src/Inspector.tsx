@@ -83,7 +83,7 @@ function SectionInspector({ section: s, design, onSelect, onChange }: { section:
     <div className="pjd-inspector">
       <h3>{tr('{kind}セクション', { kind: L.section[s.kind] })}</h3>
       <Row label={tr('高さ')}>
-        <Num value={s.height} min={minH} step={1} onChange={(height) => set({ height: Math.max(minH, height) })} suffix="mm" />
+        <Num value={s.height} min={minH} step={0.1} onChange={(height) => set({ height: Math.max(minH, height) })} suffix="mm" />
       </Row>
       {s.kind === 'content' && (
         <>
@@ -147,8 +147,8 @@ function PartInspector({ part: p, section, design, selection, onSelect, onChange
       <Group title={tr('位置・サイズ')}>
         <Row label="X / Y">
           <span className="pjd-inline">
-            <Num value={p.x} min={0} step={0.5} onChange={(x) => setPart(movePart(p, x, p.y))} suffix="mm" />
-            <Num value={p.y} min={0} step={0.5} onChange={(y) => setPart(movePart(p, p.x, y))} suffix="mm" />
+            <Num value={p.x} min={0} step={0.1} onChange={(x) => setPart(movePart(p, x, p.y))} suffix="mm" />
+            <Num value={p.y} min={0} step={0.1} onChange={(y) => setPart(movePart(p, p.x, y))} suffix="mm" />
           </span>
         </Row>
         {p.type === 'line' ? (
@@ -156,8 +156,8 @@ function PartInspector({ part: p, section, design, selection, onSelect, onChange
         ) : p.type !== 'table' ? (
           <Row label={tr('幅 / 高さ')}>
             <span className="pjd-inline">
-              <Num value={p.w} min={0.5} step={0.5} onChange={(w) => set({ w })} suffix="mm" />
-              <Num value={p.h} min={0.5} step={0.5} onChange={(h) => set({ h })} suffix="mm" />
+              <Num value={p.w} min={0.5} step={0.1} onChange={(w) => set({ w })} suffix="mm" />
+              <Num value={p.h} min={0.5} step={0.1} onChange={(h) => set({ h })} suffix="mm" />
             </span>
           </Row>
         ) : (
@@ -380,7 +380,7 @@ export function PartFields({ p, set, section, multi }: { p: Part; set: (patch: P
           {(p.shape === 'roundRect' || p.shape === 'balloon') && (
             <Row label={tr('角の丸み')}>
               <span className="pjd-inline">
-                <Num value={p.radius} min={0} step={0.5} onChange={(radius) => set({ radius } as Partial<Part>)} suffix="mm" />
+                <Num value={p.radius} min={0} step={0.1} onChange={(radius) => set({ radius } as Partial<Part>)} suffix="mm" />
                 <button type="button" className="pjd-mini" onClick={() => set({ radius: undefined } as Partial<Part>)}>
                   {tr('自動')}
                 </button>
@@ -433,8 +433,8 @@ function LineFields({ p, set, section, multi }: { p: LinePart; set: (patch: Part
             <Row key={w} label={w === 'start' ? tr('始点 X / Y') : tr('終点 X / Y')}>
               <span className="pjd-stack">
                 <span className="pjd-inline">
-                  <Num value={p[w].x} step={0.5} min={0} onChange={(x) => setEnd(w, { x })} suffix="mm" />
-                  <Num value={p[w].y} step={0.5} min={0} onChange={(y) => setEnd(w, { y })} suffix="mm" />
+                  <Num value={p[w].x} step={0.1} min={0} onChange={(x) => setEnd(w, { x })} suffix="mm" />
+                  <Num value={p[w].y} step={0.1} min={0} onChange={(y) => setEnd(w, { y })} suffix="mm" />
                 </span>
                 {attachLabel(p[w])}
               </span>
@@ -442,7 +442,7 @@ function LineFields({ p, set, section, multi }: { p: LinePart; set: (patch: Part
           ))}
           <Row label={tr('長さ / 角度')}>
             <span className="pjd-inline">
-              <Num value={v.length} step={1} min={0} onChange={(length) => set(setLineVector(p, length, v.angle))} suffix="mm" />
+              <Num value={v.length} step={0.1} min={0} onChange={(length) => set(setLineVector(p, length, v.angle))} suffix="mm" />
               <Num value={Math.round(v.angle * 10) / 10} step={15} min={-180} max={360} onChange={(angle) => set(setLineVector(p, v.length, angle))} suffix="°" />
             </span>
           </Row>
@@ -551,7 +551,7 @@ function TableInspector({ t, selection, onSelect, set }: { t: TablePart; selecti
           />
         </Row>
         <Row label={tr('データ{line}の{size}', { line: lineWord, size: lineSizeWord })}>
-          <Num value={t.rowSize} min={2} step={0.5} onChange={(rowSize) => patch({ rowSize })} suffix="mm" />
+          <Num value={t.rowSize} min={2} step={0.1} onChange={(rowSize) => patch({ rowSize })} suffix="mm" />
         </Row>
         <Row label={tr('最低{line}数', { line: lineWord })}>
           <Num value={t.minRows} min={0} step={1} onChange={(minRows) => patch({ minRows: Math.round(minRows) })} />
@@ -572,7 +572,7 @@ function TableInspector({ t, selection, onSelect, set }: { t: TablePart; selecti
             <div key={c.id} className={'pjd-col' + (cell?.field === i ? ' is-active' : '')}>
               <span className="pjd-col-no">{i + 1}</span>
               <Txt value={c.field} onChange={(field) => setColumn(i, { field: field.trim() })} placeholder={tr('項目名')} />
-              <Num value={c.size} min={3} step={1} onChange={(size) => setColumn(i, { size })} suffix="mm" />
+              <Num value={c.size} min={3} step={0.1} onChange={(size) => setColumn(i, { size })} suffix="mm" />
               <button type="button" className="pjd-mini" onClick={() => moveColumn(i, -1)} disabled={i === 0} title={tr('前へ')}>
                 ←
               </button>
@@ -596,7 +596,7 @@ function TableInspector({ t, selection, onSelect, set }: { t: TablePart; selecti
           {lines(band).map((l, i) => (
             <Row key={i} label={tr('{n} {line}目の{size}', { n: i + 1, line: lineWord, size: lineSizeWord })}>
               <span className="pjd-inline">
-                <Num value={l.size} min={2} step={0.5} onChange={(size) => setLines(band, lines(band).map((x, j) => (j === i ? { ...x, size } : x)))} suffix="mm" />
+                <Num value={l.size} min={2} step={0.1} onChange={(size) => setLines(band, lines(band).map((x, j) => (j === i ? { ...x, size } : x)))} suffix="mm" />
                 <button type="button" className="pjd-mini is-danger" onClick={() => removeLine(band, i)}>
                   {tr('削除')}
                 </button>

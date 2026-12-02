@@ -92,15 +92,15 @@ export function MultiInspector({ parts, section, design, selection, onSelect, on
       <Group title={tr('位置・サイズ（共通）')}>
         <Row label="X / Y">
           <span className="pjd-inline">
-            <Num value={common.x} min={0} step={0.5} onChange={(x) => apply((p) => movePart(p, x, p.y))} suffix="mm" />
-            <Num value={common.y} min={0} step={0.5} onChange={(y) => apply((p) => movePart(p, p.x, y))} suffix="mm" />
+            <Num value={common.x} min={0} step={0.1} onChange={(x) => apply((p) => movePart(p, x, p.y))} suffix="mm" />
+            <Num value={common.y} min={0} step={0.1} onChange={(y) => apply((p) => movePart(p, p.x, y))} suffix="mm" />
           </span>
         </Row>
         {sizable.length === parts.length && (
           <Row label={tr('幅 / 高さ')}>
             <span className="pjd-inline">
-              <Num value={common.w} min={0.5} step={0.5} onChange={(w) => apply((p) => ({ ...p, w }))} suffix="mm" />
-              <Num value={common.h} min={0.5} step={0.5} onChange={(h) => apply((p) => ({ ...p, h }))} suffix="mm" />
+              <Num value={common.w} min={0.5} step={0.1} onChange={(w) => apply((p) => ({ ...p, w }))} suffix="mm" />
+              <Num value={common.h} min={0.5} step={0.1} onChange={(h) => apply((p) => ({ ...p, h }))} suffix="mm" />
             </span>
           </Row>
         )}

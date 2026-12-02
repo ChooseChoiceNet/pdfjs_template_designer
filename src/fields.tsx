@@ -120,7 +120,7 @@ export function LineEdit({ value, onChange }: { value: LineDef; onChange: (v: Li
   const styles = LINE_STYLES.map(([k, l]) => [k, tr(l)] as [LineDef['style'], string])
   return (
     <span className="pjd-inline">
-      <Num value={value.width} step={0.25} min={0} onChange={(width) => onChange({ ...value, width })} suffix="pt" />
+      <Num value={value.width} step={0.1} min={0} onChange={(width) => onChange({ ...value, width })} suffix="pt" />
       <Sel value={value.style ?? ('' as 'solid')} options={value.style ? styles : [['' as 'solid', tr('（混在）')], ...styles]} onChange={(style) => onChange({ ...value, style })} />
       <input type="color" value={value.color ?? '#000000'} onChange={(e) => onChange({ ...value, color: e.target.value })} />
     </span>
@@ -153,7 +153,7 @@ export function FontEdit({ value, onChange }: { value: FontDef | undefined; onCh
     <>
       <Row label={tr('サイズ')}>
         <span className="pjd-inline">
-          <Num value={f.size} step={0.5} min={1} onChange={(size) => set({ size })} suffix="pt" />
+          <Num value={f.size} step={0.1} min={1} onChange={(size) => set({ size })} suffix="pt" />
           <button type="button" className="pjd-mini" onClick={() => set({ size: undefined })} title={tr('既定に戻す')}>
             {tr('既定')}
           </button>
@@ -246,7 +246,7 @@ export function StyleEdit({ value, onChange, padding = true }: { value: BoxStyle
       {padding && (
         <Row label={tr('余白')}>
           <span className="pjd-inline">
-            <Num value={s.padding} step={0.5} min={0} onChange={(p) => onChange({ ...s, padding: p })} suffix="mm" />
+            <Num value={s.padding} step={0.1} min={0} onChange={(p) => onChange({ ...s, padding: p })} suffix="mm" />
             <button type="button" className="pjd-mini" onClick={() => onChange({ ...s, padding: undefined })}>
               {tr('既定')}
             </button>

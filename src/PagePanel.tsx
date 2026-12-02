@@ -50,8 +50,8 @@ export function PagePanel({
         {p.size === 'custom' ? (
           <Row label={tr('幅 / 高さ')}>
             <span className="pjd-inline">
-              <Num value={p.width} min={20} onChange={(width) => set({ width })} suffix="mm" />
-              <Num value={p.height} min={20} onChange={(height) => set({ height })} suffix="mm" />
+              <Num step={0.1} value={p.width} min={20} onChange={(width) => set({ width })} suffix="mm" />
+              <Num step={0.1} value={p.height} min={20} onChange={(height) => set({ height })} suffix="mm" />
             </span>
           </Row>
         ) : (
@@ -71,14 +71,14 @@ export function PagePanel({
       <Group title={tr('余白')}>
         <Row label={tr('上 / 下')}>
           <span className="pjd-inline">
-            <Num value={p.margin.top} min={0} onChange={(v) => setMargin('top', v)} suffix="mm" />
-            <Num value={p.margin.bottom} min={0} onChange={(v) => setMargin('bottom', v)} suffix="mm" />
+            <Num step={0.1} value={p.margin.top} min={0} onChange={(v) => setMargin('top', v)} suffix="mm" />
+            <Num step={0.1} value={p.margin.bottom} min={0} onChange={(v) => setMargin('bottom', v)} suffix="mm" />
           </span>
         </Row>
         <Row label={tr('左 / 右')}>
           <span className="pjd-inline">
-            <Num value={p.margin.left} min={0} onChange={(v) => setMargin('left', v)} suffix="mm" />
-            <Num value={p.margin.right} min={0} onChange={(v) => setMargin('right', v)} suffix="mm" />
+            <Num step={0.1} value={p.margin.left} min={0} onChange={(v) => setMargin('left', v)} suffix="mm" />
+            <Num step={0.1} value={p.margin.right} min={0} onChange={(v) => setMargin('right', v)} suffix="mm" />
           </span>
         </Row>
       </Group>
