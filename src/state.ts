@@ -27,6 +27,8 @@ export interface Selection {
   /** The primary part (in a multi-selection, the last one picked = the reference for size matching) */
   partId?: string
   cell?: CellRef
+  /** Other corner of a cell range (Shift+click / Shift+drag); the range is cell … cellTo */
+  cellTo?: CellRef
   /** Multi-selection (within one section, two or more parts) */
   partIds?: string[]
 }

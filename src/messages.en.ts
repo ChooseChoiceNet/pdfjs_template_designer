@@ -334,6 +334,28 @@ export const en = {
 
   'ドラッグで列の場所を移動': 'Drag to move the column',
 
+  /* ---------- Cell borders ---------- */
+  'セルの罫線': 'Cell borders',
+  '細線': 'Thin',
+  '中線': 'Medium',
+  '太線': 'Thick',
+  '線の種類': 'Line',
+  '線の色': 'Line color',
+  '下罫線': 'Bottom',
+  '上罫線': 'Top',
+  '左罫線': 'Left',
+  '右罫線': 'Right',
+  '枠なし': 'No border',
+  '格子': 'All borders',
+  '太い外枠': 'Thick outside',
+  '内側の横線': 'Inside horizontal',
+  '内側の縦線': 'Inside vertical',
+  '下二重罫線': 'Bottom double',
+  '選んだセルの罫線の指定を消して、表の外枠・内側の設定に戻す': "Clear the selected cells' borders and go back to the table's outside / inside lines",
+  '選択範囲: {rows} × {cols}（{n} セル）。Shift+クリック / Shift+ドラッグで範囲を選べます。': 'Selection: {rows} × {cols} ({n} cells). Shift+click / Shift+drag selects a range.',
+  '文字・背景などのセルの設定は、セルを 1 つだけ選ぶと表示されます。': 'Select a single cell to edit its text, background and other settings.',
+  '表全体の既定の線です。セルごとの罫線は、セルを選んで「セルの罫線」で引きます。': 'Default lines of the whole table. To draw borders on cells, select them and use "Cell borders".',
+
   /* ---------- Part view ---------- */
   'データ: {field}': 'Data: {field}',
   '画像を選択': 'Choose an image',

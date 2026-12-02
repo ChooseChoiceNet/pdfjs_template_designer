@@ -17,12 +17,14 @@ import {
   type TemplateLabels,
 } from '@pdfjs-template/core'
 import { Area, Chk, ColorPick, Group, LineEdit, Num, Row, Sel, StyleEdit, Txt } from './fields'
+import { BorderEdit } from './BorderEdit'
 import { GraphicEdit, ImagePickButton, ShapePicker } from './GraphicEdit'
 import { fitSize } from './imageFile'
 import { MultiInspector } from './MultiInspector'
 import { SectionFitButtons } from './SectionFitButtons'
 import { NO_SNAP_LABEL } from './snap'
 import { findPart, movePartZ, moveTableColumn, selectedIds, updatePart, updateSection, type CellRef, type Selection, type ZOrder } from './state'
+import { cellRange, rangeCellCount } from './tableRange'
 import { useT, type MessageKey } from './i18n'
 
 interface Props {
@@ -602,6 +604,7 @@ function TableInspector({ t, selection, onSelect, set }: { t: TablePart; selecti
       ))}
 
       <Group title={tr('罫線')}>
+        <p className="pjd-note">{tr('表全体の既定の線です。セルごとの罫線は、セルを選んで「セルの罫線」で引きます。')}</p>
         <Row label={tr('外枠')}>
           <LineEdit value={t.outerBorder} onChange={(outerBorder) => patch({ outerBorder })} />
         </Row>
@@ -619,7 +622,26 @@ function TableInspector({ t, selection, onSelect, set }: { t: TablePart; selecti
         <StyleEdit value={t.footerStyle} onChange={(footerStyle) => patch({ footerStyle })} />
       </Group>
 
-      {cell ? <CellInspector t={t} cell={cell} patch={patch} /> : <p className="pjd-note">{tr('キャンバス上のセルをクリックすると、セルの設定ができます。')}</p>}
+      {cell ? (
+        <CellArea t={t} cell={cell} cellTo={selection.cellTo} set={set} patch={patch} />
+      ) : (
+        <p className="pjd-note">{tr('キャンバス上のセルをクリックすると、セルの設定ができます。')}</p>
+      )}
+    </>
+  )
+}
+
+/** Borders of the selected cell range, then the settings of the cell (when one cell is selected) */
+function CellArea({ t, cell, cellTo, set, patch }: { t: TablePart; cell: CellRef; cellTo?: CellRef; set: (t: TablePart) => void; patch: (x: Partial<TablePart>) => void }) {
+  const { tr } = useT()
+  const range = cellRange(t, cell, cellTo ?? cell)
+  const count = rangeCellCount(t, range)
+  return (
+    <>
+      <Group title={tr('セルの罫線')}>
+        <BorderEdit t={t} range={range} count={count} onChange={set} />
+      </Group>
+      {count === 1 ? <CellInspector t={t} cell={cell} patch={patch} /> : <p className="pjd-note">{tr('文字・背景などのセルの設定は、セルを 1 つだけ選ぶと表示されます。')}</p>}
     </>
   )
 }
@@ -658,7 +680,7 @@ function CellInspector({ t, cell, patch }: { t: TablePart; cell: CellRef; patch:
         <Row label={tr('表示内容')} wide>
           <Txt value={c.text} onChange={(text) => setCol({ text: text || undefined })} placeholder={tr('空 = {field}（{{_no}} で行番号）', { field: `{{${c.field}}}` })} />
         </Row>
-        <StyleEdit value={c.style} onChange={(style) => setCol({ style })} />
+        <StyleEdit value={c.style} onChange={(style) => setCol({ style })} border={false} />
         <p className="pjd-sub-title">{tr('画像・図形')}</p>
         <GraphicEdit value={c.graphic} body onChange={(graphic) => setCol({ graphic })} />
       </Group>
@@ -685,7 +707,7 @@ function CellInspector({ t, cell, patch }: { t: TablePart; cell: CellRef; patch:
       <Row label={v ? tr('横に結合') : tr('縦に結合')}>
         <Num value={c.rowSpan ?? 1} min={1} max={maxLine} step={1} onChange={(n) => setCell({ rowSpan: Math.round(n) > 1 ? Math.round(n) : undefined })} />
       </Row>
-      <StyleEdit value={c.style} onChange={(style) => setCell({ style })} />
+      <StyleEdit value={c.style} onChange={(style) => setCell({ style })} border={false} />
       <p className="pjd-sub-title">{tr('画像・図形')}</p>
       <GraphicEdit value={c.graphic} onChange={(graphic) => setCell({ graphic })} />
     </Group>

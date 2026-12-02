@@ -1,7 +1,11 @@
 import {
   arrowHead,
+  bandEdges,
   type CellGraphic,
   cellGraphicLayout,
+  type EdgeSegment,
+  type GridCell,
+  type SideInfo,
   formatDate,
   layoutBand,
   shapePath,
@@ -16,6 +20,7 @@ import {
 } from '@pdfjs-template/core'
 import type { CSSProperties } from 'react'
 import type { CellRef } from './state'
+import { cellRange, inRange } from './tableRange'
 import { useT } from './i18n'
 
 export const PX_PER_MM = 96 / 25.4
@@ -180,9 +185,44 @@ interface TableViewProps {
   design: TemplateDesign
   scale: number
   selectedCell?: CellRef
+  selectedCellTo?: CellRef
 }
 
-function TableView({ t, design, scale, selectedCell }: TableViewProps) {
+/** One border segment as SVG lines (same look as the PDF: dashed / dotted / double) */
+function EdgeLine({ e, scale }: { e: EdgeSegment; scale: number }) {
+  const ln = e.line
+  const unit = PT_TO_MM * scale
+  const sw = Math.max(1, ln.width * unit)
+  const common = { stroke: ln.color, fill: 'none' }
+  if (ln.style === 'double') {
+    const len = Math.hypot(e.x2 - e.x1, e.y2 - e.y1) || 1
+    const nx = -(e.y2 - e.y1) / len
+    const ny = (e.x2 - e.x1) / len
+    const t = Math.max(0.3, ln.width / 3)
+    const off = Math.max(t * 1.5, ln.width / 2) * unit
+    const tw = Math.max(1, t * unit)
+    return (
+      <>
+        <line x1={e.x1 + nx * off} y1={e.y1 + ny * off} x2={e.x2 + nx * off} y2={e.y2 + ny * off} strokeWidth={tw} {...common} />
+        <line x1={e.x1 - nx * off} y1={e.y1 - ny * off} x2={e.x2 - nx * off} y2={e.y2 - ny * off} strokeWidth={tw} {...common} />
+      </>
+    )
+  }
+  return (
+    <line
+      x1={e.x1}
+      y1={e.y1}
+      x2={e.x2}
+      y2={e.y2}
+      strokeWidth={sw}
+      strokeDasharray={ln.style === 'dashed' ? `${sw * 4} ${sw * 2.5}` : ln.style === 'dotted' ? `0.1 ${sw * 2.2}` : undefined}
+      strokeLinecap={ln.style === 'dotted' ? 'round' : 'square'}
+      {...common}
+    />
+  )
+}
+
+function TableView({ t, design, scale, selectedCell, selectedCellTo }: TableViewProps) {
   const { tr } = useT()
   const transpose = t.direction === 'vertical'
   const bodyCount = Math.max(1, t.minRows)
@@ -206,32 +246,58 @@ function TableView({ t, design, scale, selectedCell }: TableViewProps) {
     display: 'grid',
     gridTemplateColumns: (transpose ? lineSizes : fieldSizes).map((v) => `${v}px`).join(' '),
     gridTemplateRows: (transpose ? fieldSizes : lineSizes).map((v) => `${v}px`).join(' '),
-    border: borderCss(t.outerBorder, scale),
-    boxSizing: 'content-box',
     width: 'max-content',
+    position: 'relative',
   }
-  const inner = borderCss(t.innerBorder, scale)
+  /** Style of a cell (rowIndex = data row, for stripes) */
+  const cellStyle = (band: CellRef['band'], rowIndex: number, g: GridCell) =>
+    mergeStyle(
+      design.defaults,
+      t.style,
+      band === 'header' ? t.headerStyle : band === 'footer' ? t.footerStyle : t.bodyStyle,
+      band === 'body' && t.stripe && rowIndex % 2 === 1 ? { bg: t.stripe } : undefined,
+      band === 'body' ? t.columns[g.field]?.style : g.cell.style,
+    )
+  // Borders: unit by unit (header / each data row / footer), as in the PDF
+  type Unit = { band: CellRef['band']; lines: TableLine[]; row: number }
+  const units = bands.flatMap(({ band, lines }): Unit[] =>
+    band === 'body' ? lines.map((l, i) => ({ band, lines: [l], row: i })) : [{ band, lines, row: 0 }],
+  )
+  const edges: EdgeSegment[] = []
+  let before: (SideInfo | undefined)[] | null = null
+  let at = 0
+  units.forEach((u, k) => {
+    const ls = u.lines.map((l) => l.size * scale)
+    const r = bandEdges({
+      lines: u.lines,
+      fieldSizes,
+      lineSizes: ls,
+      style: (g) => cellStyle(u.band, u.band === 'body' ? u.row : g.line, g),
+      transpose,
+      before,
+      last: k === units.length - 1,
+      inner: t.innerBorder,
+      outer: t.outerBorder,
+    })
+    for (const e of r.segments) edges.push(transpose ? { ...e, x1: e.x1 + at, x2: e.x2 + at } : { ...e, y1: e.y1 + at, y2: e.y2 + at })
+    before = r.after
+    at += ls.reduce((a, b) => a + b, 0)
+  })
+  const range = selectedCell ? cellRange(t, selectedCell, selectedCellTo ?? selectedCell) : undefined
+  const totalLine = lineSizes.reduce((a, b) => a + b, 0)
+  const totalField = fieldSizes.reduce((a, b) => a + b, 0)
   return (
     <div style={grid} className="pjd-table">
       {bands.flatMap(({ band, lines, offset }) =>
         layoutBand(lines, t.columns.length).map((g) => {
           const line = offset + g.line
-          const bandStyle = band === 'header' ? t.headerStyle : band === 'footer' ? t.footerStyle : t.bodyStyle
           const rowIndex = g.line
-          const s = mergeStyle(
-            design.defaults,
-            t.style,
-            bandStyle,
-            band === 'body' && t.stripe && rowIndex % 2 === 1 ? { bg: t.stripe } : undefined,
-            band === 'body' ? t.columns[g.field]?.style : g.cell.style,
-          )
+          const s = cellStyle(band, rowIndex, g)
           const ref: CellRef = { band, line: band === 'body' ? 0 : g.line, field: g.field }
-          const selected =
-            selectedCell && selectedCell.band === band && selectedCell.field === g.field && (band === 'body' || selectedCell.line === g.line)
+          const selected = !!range && inRange(t, range, ref)
           const pos: CSSProperties = transpose
             ? { gridColumn: `${line + 1} / span ${g.lineSpan}`, gridRow: `${g.field + 1} / span ${g.fieldSpan}` }
             : { gridRow: `${line + 1} / span ${g.lineSpan}`, gridColumn: `${g.field + 1} / span ${g.fieldSpan}` }
-          const b = borderCss(s.border, scale) ?? inner
           const graphic = band === 'body' ? t.columns[g.field]?.graphic : g.cell.graphic
           const text = band === 'body' && rowIndex > 0 ? '' : g.cell.text
           const sum = (arr: number[], from: number, n: number) => arr.slice(from, from + n).reduce((acc, v) => acc + v, 0)
@@ -246,7 +312,7 @@ function TableView({ t, design, scale, selectedCell }: TableViewProps) {
               key={`${band}-${g.line}-${g.field}`}
               className={'pjd-cell' + (selected ? ' is-selected' : '') + (band === 'body' && rowIndex > 0 ? ' is-ghost' : '')}
               data-cell={`${ref.band},${ref.line},${ref.field}`}
-              style={{ ...pos, ...textCss({ vAlign: 'middle', ...s }, scale, [1, 0.4]), outline: b }}
+              style={{ ...pos, ...textCss({ vAlign: 'middle', ...s }, scale, [1, 0.4]) }}
               title={band === 'body' ? tr('データ: {field}', { field: t.columns[g.field]?.field ?? '' }) : undefined}
             >
               {graphic && lay && <CellGraphicView g={graphic} design={design} scale={scale} box={lay.graphic} />}
@@ -264,6 +330,11 @@ function TableView({ t, design, scale, selectedCell }: TableViewProps) {
           )
         }),
       )}
+      <svg className="pjd-table-lines" width={transpose ? totalLine : totalField} height={transpose ? totalField : totalLine}>
+        {edges.map((e, i) => (
+          <EdgeLine key={i} e={e} scale={scale} />
+        ))}
+      </svg>
     </div>
   )
 }
@@ -273,6 +344,7 @@ interface PartViewProps {
   design: TemplateDesign
   scale: number
   selectedCell?: CellRef
+  selectedCellTo?: CellRef
   /** Selection display for lines */
   selected?: boolean
 }
@@ -336,12 +408,12 @@ function ShapeView({ p, design, scale }: { p: Extract<Part, { type: 'shape' }>; 
   )
 }
 
-export function PartView({ part, design, scale, selectedCell, selected }: PartViewProps) {
+export function PartView({ part, design, scale, selectedCell, selectedCellTo, selected }: PartViewProps) {
   if (part.type === 'line') return <LineView p={part} scale={scale} selected={selected} />
   if (part.type === 'image') return <ImageView p={part} design={design} scale={scale} />
   if (part.type === 'shape') return <ShapeView p={part} design={design} scale={scale} />
   if (part.type === 'table')
-    return <TableView t={part} design={design} scale={scale} selectedCell={selectedCell} />
+    return <TableView t={part} design={design} scale={scale} selectedCell={selectedCell} selectedCellTo={selectedCellTo} />
   const s = mergeStyle(design.defaults, part.style)
   return (
     <div

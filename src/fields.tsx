@@ -232,7 +232,18 @@ export function AlignEdit({ value, onChange }: { value: BoxStyle; onChange: (v: 
 }
 
 /** Edit font, alignment, background, border and padding together */
-export function StyleEdit({ value, onChange, padding = true }: { value: BoxStyle | undefined; onChange: (v: BoxStyle) => void; padding?: boolean }) {
+export function StyleEdit({
+  value,
+  onChange,
+  padding = true,
+  border = true,
+}: {
+  value: BoxStyle | undefined
+  onChange: (v: BoxStyle) => void
+  padding?: boolean
+  /** Show the all-sides border (table cells use the border presets instead) */
+  border?: boolean
+}) {
   const { tr } = useT()
   const s = value ?? {}
   return (
@@ -242,7 +253,7 @@ export function StyleEdit({ value, onChange, padding = true }: { value: BoxStyle
       <Row label={tr('背景色')}>
         <ColorPick value={s.bg} onChange={(bg) => onChange({ ...s, bg })} />
       </Row>
-      <OptionalLine value={s.border} onChange={(border) => onChange({ ...s, border })} />
+      {border && <OptionalLine value={s.border} onChange={(b) => onChange({ ...s, border: b })} />}
       {padding && (
         <Row label={tr('余白')}>
           <span className="pjd-inline">

@@ -255,8 +255,35 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
     window.addEventListener('pointerup', up)
   }
 
+  /** Cell under a point, inside the given part element */
+  const cellAt = (partEl: HTMLElement, clientX: number, clientY: number): CellRef | undefined => {
+    for (const el of document.elementsFromPoint(clientX, clientY)) {
+      const c = (el as HTMLElement).closest?.<HTMLElement>('[data-cell]')
+      if (c && partEl.contains(c)) {
+        const [band, line, field] = c.dataset.cell!.split(',')
+        return { band, line: +line, field: +field } as CellRef
+      }
+    }
+    return undefined
+  }
+
   const startMove = (e: RPointerEvent, s: Section, p: Part) => {
     if (e.button !== 0) return
+    // Shift+click / Shift+drag on a cell of the selected table: select a cell range (from the selected cell)
+    if (e.shiftKey && p.type === 'table' && selection.sectionId === s.id && selection.partId === p.id && !selection.partIds && selection.cell) {
+      const partEl = e.currentTarget as HTMLElement
+      const to = cellAt(partEl, e.clientX, e.clientY)
+      if (to) {
+        const anchor = selection.cell
+        const pick = (c: CellRef | undefined) => c && onSelect({ sectionId: s.id, partId: p.id, cell: anchor, cellTo: c })
+        pick(to)
+        beginPointer(e, (_dx, _dy, ev) => {
+          pick(cellAt(partEl, ev.clientX, ev.clientY))
+          return null
+        })
+        return
+      }
+    }
     const additive = additiveKey(e)
     // Shift (also Ctrl on Windows) + click: add to / remove from the multi-selection
     if (additive) {
@@ -654,7 +681,7 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
                     onPointerDown={(e) => startMove(e, s, p)}
                     title={L.part[p.type]}
                   >
-                    <PartView part={p} design={design} scale={scale} selectedCell={single ? selection.cell : undefined} />
+                    <PartView part={p} design={design} scale={scale} selectedCell={single ? selection.cell : undefined} selectedCellTo={single ? selection.cellTo : undefined} />
                     {single && p.type === 'table' && (
                       <ColumnHandles
                         t={p}

@@ -573,6 +573,14 @@
   min-height: 0;
   position: relative;
 }
+.pjd-table-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
 .pjd-cell-graphic {
   position: absolute;
   display: block;
