@@ -529,6 +529,10 @@
 .pjd-cell-text {
   position: relative;
 }
+.pjd-cell-text.is-placed {
+  position: absolute;
+  box-sizing: border-box;
+}
 .pjd-cell.is-ghost {
   opacity: 0.55;
 }

@@ -1,10 +1,12 @@
-import { SHAPE_LABELS, shapePath, type CellGraphic, type ShapeKind } from '@pdfjs-template/core'
+import { SHAPE_LABELS, shapePath, type CellGraphic, type CellTextPos, type ShapeKind } from '@pdfjs-template/core'
 import { useState } from 'react'
-import { ColorPick, LineEdit, Num, Row, Sel, Txt } from './fields'
+import { ColorPick, LineEdit, Num, Row, Sel, Toggle, Txt } from './fields'
 import { loadImageFile, pickImageFile } from './imageFile'
 import { useT } from './i18n'
 
 const SHAPES = Object.keys(SHAPE_LABELS) as ShapeKind[]
+/** Settings that only apply to a graphic placed as a box (cleared when going back to fill) */
+const BOX_KEYS = ['place', 'w', 'h', 'align', 'vAlign', 'dx', 'dy', 'textPos', 'gap'] as const
 
 /** Pick a shape kind by icon */
 export function ShapePicker({ value, onChange }: { value: ShapeKind | undefined; onChange: (k: ShapeKind) => void }) {
@@ -100,7 +102,7 @@ export function GraphicEdit({ value, onChange, body }: { value: CellGraphic | un
               value={value.fit ?? 'contain'}
               options={[
                 ['contain', tr('縦横比を保つ')],
-                ['stretch', tr('セルいっぱい')],
+                ['stretch', value.place === 'box' ? tr('枠いっぱい') : tr('セルいっぱい')],
               ]}
               onChange={(fit) => set({ fit })}
             />
@@ -122,10 +124,102 @@ export function GraphicEdit({ value, onChange, body }: { value: CellGraphic | un
         </>
       )}
       {value && (
-        <Row label={tr('セル内の余白')}>
-          <Num value={value.inset ?? 0.5} min={0} step={0.5} onChange={(inset) => set({ inset })} suffix="mm" />
+        <>
+          <Row label={tr('配置')}>
+            <Sel
+              value={value.place ?? 'fill'}
+              options={[
+                ['fill', tr('セルいっぱい')],
+                ['box', tr('大きさと位置を指定')],
+              ]}
+              onChange={(place) =>
+                set(
+                  place === 'box'
+                    ? { place, w: value.w ?? 8, h: value.h ?? 8, align: value.align ?? 'left', vAlign: value.vAlign ?? 'middle', textPos: value.textPos ?? 'right', gap: value.gap ?? 1 }
+                    : Object.fromEntries(BOX_KEYS.map((k) => [k, undefined])),
+                )
+              }
+            />
+          </Row>
+          {value.place === 'box' && <BoxPlaceEdit value={value} set={set} />}
+          <Row label={tr('セル内の余白')}>
+            <Num value={value.inset ?? 0.5} min={0} step={0.5} onChange={(inset) => set({ inset })} suffix="mm" />
+          </Row>
+        </>
+      )}
+    </>
+  )
+}
+
+/** Size, position and text placement of a graphic placed as a box inside the cell */
+function BoxPlaceEdit({ value, set }: { value: CellGraphic; set: (patch: Partial<CellGraphic>) => void }) {
+  const { tr } = useT()
+  const textPos = value.textPos ?? 'over'
+  return (
+    <>
+      <Row label={tr('幅 / 高さ')}>
+        <span className="pjd-inline">
+          <Num value={value.w ?? 10} min={0.5} step={0.5} onChange={(w) => set({ w })} suffix="mm" />
+          <Num value={value.h ?? 10} min={0.5} step={0.5} onChange={(h) => set({ h })} suffix="mm" />
+        </span>
+      </Row>
+      <Row label={tr('横位置')}>
+        <span className="pjd-toggles">
+          {(
+            [
+              ['left', tr('左')],
+              ['center', tr('中')],
+              ['right', tr('右')],
+            ] as const
+          ).map(([a, l]) => (
+            <Toggle key={a} on={(value.align ?? 'center') === a} onClick={() => set({ align: a })} title={l}>
+              {l}
+            </Toggle>
+          ))}
+        </span>
+      </Row>
+      <Row label={tr('縦位置')}>
+        <span className="pjd-toggles">
+          {(
+            [
+              ['top', tr('上')],
+              ['middle', tr('中')],
+              ['bottom', tr('下')],
+            ] as const
+          ).map(([a, l]) => (
+            <Toggle key={a} on={(value.vAlign ?? 'middle') === a} onClick={() => set({ vAlign: a })} title={l}>
+              {l}
+            </Toggle>
+          ))}
+        </span>
+      </Row>
+      <Row label={tr('ずらす（右 / 下）')}>
+        <span className="pjd-inline">
+          <Num value={value.dx ?? 0} step={0.5} onChange={(dx) => set({ dx: dx || undefined })} suffix="mm" />
+          <Num value={value.dy ?? 0} step={0.5} onChange={(dy) => set({ dy: dy || undefined })} suffix="mm" />
+        </span>
+      </Row>
+      <Row label={tr('文字の位置')}>
+        <Sel
+          value={textPos}
+          options={
+            [
+              ['over', tr('図に重ねる')],
+              ['top', tr('図の上')],
+              ['bottom', tr('図の下')],
+              ['left', tr('図の左')],
+              ['right', tr('図の右')],
+            ] as [CellTextPos, string][]
+          }
+          onChange={(p) => set({ textPos: p === 'over' ? undefined : p })}
+        />
+      </Row>
+      {textPos !== 'over' && (
+        <Row label={tr('図との間隔')}>
+          <Num value={value.gap ?? 1} min={0} step={0.5} onChange={(gap) => set({ gap })} suffix="mm" />
         </Row>
       )}
+      <p className="pjd-note">{tr('位置はセル内の余白の内側が基準です。ずらす量は右・下がプラスです。')}</p>
     </>
   )
 }

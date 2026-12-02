@@ -1,6 +1,7 @@
 import {
   arrowHead,
   type CellGraphic,
+  cellGraphicLayout,
   formatDate,
   layoutBand,
   shapePath,
@@ -90,17 +91,19 @@ function previewText(p: Part): string {
   }
 }
 
-/** Image or shape inside a table cell */
-function CellGraphicView({ g, design, scale }: { g: CellGraphic; design: TemplateDesign; scale: number }) {
+/** Image or shape inside a table cell. `box` = where it goes in the cell (px, from the cell's top-left) */
+function CellGraphicView({ g, design, scale, box }: { g: CellGraphic; design: TemplateDesign; scale: number; box: { x: number; y: number; w: number; h: number } }) {
   const { tr } = useT()
-  const inset = (g.inset ?? 0.5) * scale
+  const pos: CSSProperties = { left: box.x, top: box.y, width: box.w, height: box.h }
   if (g.kind === 'image') {
     const v = g.variable ? design.dummy[g.variable] : undefined
     const src = typeof v === 'string' && v.startsWith('data:') ? v : g.src
+    const objectPosition =
+      g.place === 'box' ? `${g.align ?? 'center'} ${g.vAlign === 'top' ? 'top' : g.vAlign === 'bottom' ? 'bottom' : 'center'}` : undefined
     return (
-      <span className="pjd-cell-graphic" style={{ inset }}>
+      <span className="pjd-cell-graphic" style={pos}>
         {src ? (
-          <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: g.fit === 'stretch' ? 'fill' : 'contain' }} />
+          <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: g.fit === 'stretch' ? 'fill' : 'contain', objectPosition }} />
         ) : (
           <span className="pjd-image-empty">{g.variable ? `{{${g.variable}}}` : tr('画像')}</span>
         )}
@@ -111,14 +114,10 @@ function CellGraphicView({ g, design, scale }: { g: CellGraphic; design: Templat
   const ln = g.stroke
   const sw = !ln || ln.style === 'none' ? 0 : Math.max(1, ln.width * PT_TO_MM * scale)
   return (
-    <span className="pjd-cell-graphic" style={{ inset }}>
-      <svg width="100%" height="100%" style={{ overflow: 'visible', display: 'block' }} ref={(el) => {
-        // Build the path for the cell's actual size
-        if (!el) return
-        const r = el.getBoundingClientRect()
-        el.querySelector('path')?.setAttribute('d', shapePath(g.shape!, r.width, r.height, g.radius !== undefined ? g.radius * scale : 0))
-      }}>
+    <span className="pjd-cell-graphic" style={pos}>
+      <svg width={Math.max(0, box.w)} height={Math.max(0, box.h)} style={{ overflow: 'visible', display: 'block' }}>
         <path
+          d={shapePath(g.shape, box.w, box.h, g.radius !== undefined ? g.radius * scale : 0)}
           fill={g.fill ?? 'none'}
           stroke={sw ? ln!.color : 'none'}
           strokeWidth={sw}
@@ -234,6 +233,14 @@ function TableView({ t, design, scale, selectedCell }: TableViewProps) {
             : { gridRow: `${line + 1} / span ${g.lineSpan}`, gridColumn: `${g.field + 1} / span ${g.fieldSpan}` }
           const b = borderCss(s.border, scale) ?? inner
           const graphic = band === 'body' ? t.columns[g.field]?.graphic : g.cell.graphic
+          const text = band === 'body' && rowIndex > 0 ? '' : g.cell.text
+          const sum = (arr: number[], from: number, n: number) => arr.slice(from, from + n).reduce((acc, v) => acc + v, 0)
+          const along = sum(fieldSizes, g.field, g.fieldSpan)
+          const across = sum(lineSizes, line, g.lineSpan)
+          const cellBox = transpose ? { x: 0, y: 0, w: across, h: along } : { x: 0, y: 0, w: along, h: across }
+          const lay = graphic ? cellGraphicLayout(graphic, cellBox, scale) : undefined
+          // Text beside the graphic: an absolutely placed box with the cell's text style (the background stays on the cell)
+          const placedText = lay && lay.text !== cellBox
           return (
             <div
               key={`${band}-${g.line}-${g.field}`}
@@ -242,8 +249,17 @@ function TableView({ t, design, scale, selectedCell }: TableViewProps) {
               style={{ ...pos, ...textCss({ vAlign: 'middle', ...s }, scale, [1, 0.4]), outline: b }}
               title={band === 'body' ? tr('データ: {field}', { field: t.columns[g.field]?.field ?? '' }) : undefined}
             >
-              {graphic && <CellGraphicView g={graphic} design={design} scale={scale} />}
-              <span className="pjd-cell-text">{band === 'body' && rowIndex > 0 ? '' : g.cell.text}</span>
+              {graphic && lay && <CellGraphicView g={graphic} design={design} scale={scale} box={lay.graphic} />}
+              {placedText ? (
+                <span
+                  className="pjd-cell-text is-placed"
+                  style={{ ...textCss({ vAlign: 'middle', ...s, bg: undefined }, scale, [1, 0.4]), left: lay.text.x, top: lay.text.y, width: lay.text.w, height: lay.text.h }}
+                >
+                  {text}
+                </span>
+              ) : (
+                <span className="pjd-cell-text">{text}</span>
+              )}
             </div>
           )
         }),
