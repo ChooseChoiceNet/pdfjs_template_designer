@@ -1,8 +1,18 @@
 import { PAGE_SIZES, PDF_VERSIONS, type PageSettings, type PdfVersion, type TemplateDesign } from '@pdfjs-template/core'
+import { BackgroundGroup } from './Background'
 import { FontEdit, Group, Num, Row, Sel, Txt } from './fields'
 import { useT } from './i18n'
 
-export function PagePanel({ design, onChange }: { design: TemplateDesign; onChange: (d: TemplateDesign) => void }) {
+export function PagePanel({
+  design,
+  onChange,
+  backgroundPages = null,
+}: {
+  design: TemplateDesign
+  onChange: (d: TemplateDesign) => void
+  /** Page count of the background PDF (null = none / loading) */
+  backgroundPages?: number | null
+}) {
   const { tr } = useT()
   const p = design.page
   const set = (patch: Partial<PageSettings>) => onChange({ ...design, page: { ...p, ...patch } })
@@ -57,6 +67,7 @@ export function PagePanel({ design, onChange }: { design: TemplateDesign; onChan
           </Row>
         )}
       </Group>
+      <BackgroundGroup design={design} pages={backgroundPages} onChange={onChange} />
       <Group title={tr('余白')}>
         <Row label={tr('上 / 下')}>
           <span className="pjd-inline">

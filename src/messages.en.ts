@@ -3,6 +3,21 @@
  * Adding a `tr('…')` call with a new Japanese text requires an entry here.
  */
 export const en = {
+  /* ---------- Background PDF / external renderer ---------- */
+  '背景 PDF': 'Background PDF',
+  '既存の PDF（申込書などの書式）を背景に敷き、その上にパーツを重ねて出力します。用紙サイズに合わせて拡大・縮小されます。':
+    'Draws an existing PDF (such as a pre-printed form) under the parts. It is scaled to the paper size.',
+  'ファイル': 'File',
+  '変更…': 'Change…',
+  'PDF を選ぶ…': 'Choose a PDF…',
+  '（{n} ページ）': ' ({n} pages)',
+  '（埋め込みなし：PHP ではテンプレートと同じフォルダーから読みます）': '(not embedded: in PHP it is read from the template\'s folder)',
+  '使うページ': 'Page to use',
+  '適用': 'Apply to',
+  '全ページに同じページ': 'Same page on every page',
+  'ページ順に対応させる': 'Match pages in order',
+  '{name} で生成': 'Created with {name}',
+
   /* ---------- Toolbar / designer ---------- */
   '新規': 'New',
   'サンプル': 'Sample',

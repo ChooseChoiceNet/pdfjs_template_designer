@@ -27,6 +27,7 @@ import { findPart, movePartZ, orderSections, selectedIds, updateSection, useDesi
 import { Toolbox } from './Toolbox'
 import { VariablesPanel, type DataTarget } from './VariablesPanel'
 import { getI18n, I18nContext, type Locale } from './i18n'
+import { useBackgroundImage } from './Background'
 import './designer.css'
 
 export interface PdfTemplateDesignerProps {
@@ -41,6 +42,8 @@ export interface PdfTemplateDesignerProps {
    * To follow the browser, pass `resolveLocale(navigator.language)`.
    */
   locale?: Locale
+  /** File extension used when saving / opening templates (default ".pdfjs") */
+  fileExtension?: string
   className?: string
   style?: CSSProperties
 }
@@ -50,7 +53,7 @@ type Tab = 'props' | 'page' | 'vars'
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
 
-export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'ja', className, style }: PdfTemplateDesignerProps) {
+export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'ja', fileExtension = TEMPLATE_EXTENSION, className, style }: PdfTemplateDesignerProps) {
   const i18n = getI18n(locale)
   const { tr, tx, L } = i18n
   const h = useDesignHistory(() => {
@@ -255,7 +258,8 @@ export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'j
     return () => window.removeEventListener('keydown', onKey)
   }, [design, selection, grid, preview, h, set])
 
-  const fileName = `${(design.name || 'template').replace(/[\\/:*?"<>|]/g, '_')}${TEMPLATE_EXTENSION}`
+  const background = useBackgroundImage(design.page.background, host)
+  const fileName = `${(design.name || 'template').replace(/[\\/:*?"<>|]/g, '_')}${fileExtension}`
 
   const save = async () => {
     await host.saveFile(fileName, stringifyDesign(design), 'application/json')
@@ -263,7 +267,7 @@ export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'j
   }
 
   const open = async () => {
-    const f = await host.openFile?.(`${TEMPLATE_EXTENSION},.json`)
+    const f = await host.openFile?.([...new Set([fileExtension, TEMPLATE_EXTENSION, '.json'])].join(','))
     if (!f) return
     try {
       h.reset(parseDesign(f.text))
@@ -297,8 +301,8 @@ export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'j
               {tr('開く')}
             </button>
           )}
-          <button type="button" className="pjd-btn is-primary" onClick={save} title={tr('テンプレートを {ext}（JSON）で保存', { ext: TEMPLATE_EXTENSION })}>
-            {tr('保存（{ext}）', { ext: TEMPLATE_EXTENSION })}
+          <button type="button" className="pjd-btn is-primary" onClick={save} title={tr('テンプレートを {ext}（JSON）で保存', { ext: fileExtension })}>
+            {tr('保存（{ext}）', { ext: fileExtension })}
           </button>
         </div>
         <div className="pjd-group-btns">
@@ -368,6 +372,7 @@ export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'j
         </aside>
         <div className="pjd-stage" onPointerDown={(e) => e.target === e.currentTarget && setSelection({})}>
           <Canvas
+            background={background?.url}
             design={design}
             zoom={zoom}
             grid={grid}
@@ -395,7 +400,7 @@ export function PdfTemplateDesigner({ host, initialDesign, onChange, locale = 'j
           </div>
           <div className="pjd-right-body">
             {tab === 'props' && <Inspector design={design} selection={selection} onSelect={setSelection} onChange={set} />}
-            {tab === 'page' && <PagePanel design={design} onChange={set} />}
+            {tab === 'page' && <PagePanel design={design} onChange={set} backgroundPages={background?.pages ?? null} />}
             {tab === 'vars' && (
               <VariablesPanel design={design} host={host} target={dataTarget} onTarget={setDataTarget} onChange={set} onMessage={notify} />
             )}

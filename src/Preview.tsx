@@ -53,7 +53,7 @@ export function Preview({ design, host, getFonts, onClose, onChange, onMessage }
       getFonts(design)
         .then((f) => {
           if (!cancelled) setFonts(f)
-          return renderPdf(design, data, { fonts: f })
+          return host.renderPdf ? host.renderPdf(design, data) : renderPdf(design, data, { fonts: f })
         })
         .then((b) => {
           if (cancelled) return
@@ -67,7 +67,7 @@ export function Preview({ design, host, getFonts, onClose, onChange, onMessage }
       cancelled = true
       window.clearTimeout(t)
     }
-  }, [design, source, getFonts])
+  }, [design, source, getFonts, host])
 
   useEffect(() => {
     if (!bytes || !holder.current) return
@@ -142,7 +142,8 @@ export function Preview({ design, host, getFonts, onClose, onChange, onMessage }
         <button type="button" className={'pjd-btn' + (editing ? ' is-on' : '')} onClick={() => setEditing((v) => !v)} title={tr('プレビューを見ながら値を入力')}>
           {tr('✎ データを編集')}
         </button>
-        {fonts && !fonts.gothic && <span className="pjd-warn">{tr('日本語フォント未読込（英数字のみ出力）')}</span>}
+        {host.rendererName && <span className="pjd-note">{tr('{name} で生成', { name: host.rendererName })}</span>}
+        {fonts && !fonts.gothic && !host.renderPdf && <span className="pjd-warn">{tr('日本語フォント未読込（英数字のみ出力）')}</span>}
         <span className="pjd-spacer" />
         <button
           type="button"

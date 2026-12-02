@@ -77,6 +77,8 @@ interface CanvasProps {
   onSelect: (s: Selection) => void
   onChange: (d: TemplateDesign, merge?: boolean) => void
   onMessage: (msg: string) => void
+  /** Image of the background PDF page (drawn under the first page) */
+  background?: string
 }
 
 const ANCHORS: LineAnchor[] = ['tl', 't', 'tr', 'r', 'br', 'b', 'bl', 'l', 'c']
@@ -86,7 +88,7 @@ const LINK_PX = 10
 /** Round to the grid spacing (mm). 0 = no grid snapping (0.1 mm steps) */
 const snapTo = (v: number, g: number) => (g > 0 ? Math.round(v / g) * g : Math.round(v * 10) / 10)
 
-export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onChange, onMessage }: CanvasProps) {
+export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onChange, onMessage, background }: CanvasProps) {
   const { tr, L, locale } = useT()
   const scale = PX_PER_MM * zoom
   const { width } = pageSizeMm(design.page)
@@ -502,6 +504,9 @@ export function Canvas({ design, zoom, grid, showGrid, selection, onSelect, onCh
           if (e.target === e.currentTarget) onSelect({})
         }}
       >
+        {background && (
+          <img className="pjd-background" src={background} alt="" draggable={false} style={{ width: width * scale, height: pageSizeMm(design.page).height * scale }} />
+        )}
         <div
           className="pjd-margin"
           style={{ left: m.left * scale, top: m.top * scale, width: innerW * scale, height: (pageH - m.top - m.bottom) * scale }}

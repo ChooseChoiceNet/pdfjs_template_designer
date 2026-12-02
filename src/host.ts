@@ -1,4 +1,4 @@
-import { extractFont, pickFace, type BuiltinFontKey, type FontSet } from '@pdfjs-template/core'
+import { extractFont, pickFace, type BuiltinFontKey, type FontSet, type TemplateDesign } from '@pdfjs-template/core'
 
 /** A system font (per family) */
 export interface SystemFont {
@@ -34,6 +34,13 @@ export interface DesignerHost {
   listSystemFonts?(): Promise<SystemFont[]>
   /** Font file of a system font (for a TTC, the face is extracted as a standalone font). null when not found */
   loadSystemFont?(family: string, bold: boolean): Promise<Uint8Array | null>
+  /**
+   * Create the PDF for the preview / download somewhere else (e.g. a PHP server or the PHP CLI with TCPDF).
+   * When omitted, the PDF is created in the browser with @pdfjs-template/core.
+   */
+  renderPdf?(design: TemplateDesign, data: Record<string, unknown>): Promise<Uint8Array>
+  /** Name of the renderer shown in the preview (e.g. "TCPDF"). Used with renderPdf */
+  rendererName?: string
 }
 
 interface LocalFontData {
