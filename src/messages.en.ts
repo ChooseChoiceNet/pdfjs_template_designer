@@ -45,12 +45,11 @@ export const en = {
   'PDF から作成': 'From PDF',
   'PDF を読み込み、文字・表・線・図形をパーツに分解します（パーツにできない部分は画像になります）':
     'Reads a PDF and breaks it down into text, tables, lines and shapes (whatever cannot become a part becomes an image)',
-  '編集中のテンプレートを破棄して、PDF からテンプレートを作りますか？': 'Discard the template being edited and create one from a PDF?',
   'PDF を解析しています…': 'Analyzing the PDF…',
   '読み込むページの番号（1〜{n}）': 'Page to read (1–{n})',
   '読み込みをやめました': 'Import canceled',
-  '{name} を読み込みました（文字 {labels}・表 {tables}・図形 {shapes}・線 {lines}・画像 {images}）':
-    'Read {name} ({labels} texts, {tables} tables, {shapes} shapes, {lines} lines, {images} images)',
+  '{name} を読み込みました（文字 {labels}・表 {tables}・図形 {shapes}・線 {lines}・画像 {images}）。元に戻すで取り消せます':
+    'Read {name} ({labels} texts, {tables} tables, {shapes} shapes, {lines} lines, {images} images). Undo brings back the previous template',
   'PDF を読み込めません: ': 'Cannot read the PDF: ',
   'フォントを読み込めません: ': 'Cannot load fonts: ',
   'フォントが見つかりません（ブラウザでフォントへのアクセスが許可されていない可能性があります）':

@@ -310,7 +310,6 @@ export function PdfTemplateDesigner({
   const [importing, setImporting] = useState(false)
   const importPdf = async (f: File | undefined) => {
     if (!f) return
-    if (!window.confirm(tr('編集中のテンプレートを破棄して、PDF からテンプレートを作りますか？'))) return
     setImporting(true)
     notify(tr('PDF を解析しています…'))
     try {
@@ -321,16 +320,20 @@ export function PdfTemplateDesigner({
         const doc = await task.promise
         let pageNo = 1
         if (doc.numPages > 1) {
+          const t0 = performance.now()
           const ans = window.prompt(tr('読み込むページの番号（1〜{n}）', { n: doc.numPages }), '1')
-          if (ans === null) return notify(tr('読み込みをやめました'))
-          pageNo = Math.min(doc.numPages, Math.max(1, Math.round(Number(ans)) || 1))
+          // An answer this fast means the dialog cannot be shown (VS Code webviews): read the first page
+          const noDialog = ans === null && performance.now() - t0 < 50
+          if (ans === null && !noDialog) return notify(tr('読み込みをやめました'))
+          pageNo = noDialog ? 1 : Math.min(doc.numPages, Math.max(1, Math.round(Number(ans)) || 1))
         }
         const name = f.name.replace(/\.pdf$/i, '') || defaultTemplateName(locale)
         const { design: d, stats } = await importPdfPage(doc, pageNo, { name })
-        h.reset(d)
+        // Not reset: "undo" brings back the template that was being edited
+        h.set(d)
         setSelection({})
         notify(
-          tr('{name} を読み込みました（文字 {labels}・表 {tables}・図形 {shapes}・線 {lines}・画像 {images}）', {
+          tr('{name} を読み込みました（文字 {labels}・表 {tables}・図形 {shapes}・線 {lines}・画像 {images}）。元に戻すで取り消せます', {
             name: f.name,
             ...stats,
           }),

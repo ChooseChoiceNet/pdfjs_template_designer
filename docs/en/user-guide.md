@@ -18,8 +18,8 @@ The template name is stored separately from the file name and is used as the PDF
 ## From PDF (PDF から作成)
 
 Reads an existing PDF (an application form, a report, …) and breaks one page down into parts.
-The template being edited is replaced.
-For a PDF with several pages, you are asked which page to read.
+The template being edited is replaced (Undo, ⌘ / Ctrl + Z, brings it back).
+For a PDF with several pages, you are asked which page to read (the VS Code / Cursor extensions read the first page without asking).
 
 | In the PDF | Becomes |
 | --- | --- |
