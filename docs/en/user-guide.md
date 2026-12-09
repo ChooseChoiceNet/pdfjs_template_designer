@@ -8,12 +8,39 @@
 
 | Area | Contents |
 | --- | --- |
-| Toolbar | New (新規), Sample (サンプル), Open (開く), Save (保存 `.pdfjs`), undo / redo, zoom, grid (方眼), snap interval (吸着), template name (テンプレート名), Dummy data (ダミーデータ), Preview (プレビュー), language toggle (日本語 / English; hidden when the host app fixes the language) |
+| Toolbar | New (新規), Sample (サンプル), Open (開く), From PDF (PDF から作成), Save (保存 `.pdfjs`), undo / redo, zoom, grid (方眼), snap interval (吸着), template name (テンプレート名), Dummy data (ダミーデータ), Preview (プレビュー), language toggle (日本語 / English; hidden when the host app fixes the language) |
 | Left (toolbox) | Sections, parts and shapes. Drag onto the page or double-click to add |
 | Center (canvas) | The paper, where sections and parts are placed |
 | Right (panel) | Properties (プロパティ) of the selected part / section, Page settings (ページ設定), Variables (変数) |
 
 The template name is stored separately from the file name and is used as the PDF title and as the default file name when saving.
+
+## From PDF (PDF から作成)
+
+Reads an existing PDF (an application form, a report, …) and breaks one page down into parts.
+The template being edited is replaced.
+For a PDF with several pages, you are asked which page to read.
+
+| In the PDF | Becomes |
+| --- | --- |
+| Cells enclosed by rules on all four sides | Table (a fixed table of header lines only; merged cells, borders and backgrounds are copied) |
+| A single enclosed box | Rectangle shape (with the text inside) |
+| Other horizontal / vertical / diagonal lines | Line |
+| Filled rectangles | Rectangle shape |
+| Ellipses, rounded rectangles, diamonds, triangles | Shape (with the text inside) |
+| Text | Label (lines continuing from the same position become one label) |
+| Anything else (photos and other images, curves, gradients, rotated text, …) | Image |
+
+What cannot become a part is rendered from the PDF, cut out and placed as an image part at the same position.
+
+- Text and what became parts are not rendered, so the images do not duplicate them.
+- Transparent areas stay transparent (PNG). Large, fully opaque images become JPEG.
+
+After importing:
+
+- All text becomes fixed labels. Replace what should be filled in with `{{variable}}`.
+- Fonts become Gothic / Mincho (bold, italic) and text is black.
+- The page margins become 0 and every part goes into one content section.
 
 ## Sections
 

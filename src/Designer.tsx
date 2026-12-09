@@ -15,6 +15,7 @@ import {
   type ShapeKind,
   type TemplateDesign,
 } from '@pdfjs-template/core'
+import * as pdfjs from 'pdfjs-dist'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Canvas } from './Canvas'
 import { FontChoicesContext, type FontChoices } from './fontChoices'
@@ -304,6 +305,46 @@ export function PdfTemplateDesigner({
     }
   }
 
+  // Import a PDF: its page is broken down into parts (see pdfImport/convert.ts)
+  const pdfInput = useRef<HTMLInputElement>(null)
+  const [importing, setImporting] = useState(false)
+  const importPdf = async (f: File | undefined) => {
+    if (!f) return
+    if (!window.confirm(tr('編集中のテンプレートを破棄して、PDF からテンプレートを作りますか？'))) return
+    setImporting(true)
+    notify(tr('PDF を解析しています…'))
+    try {
+      if (host.pdfWorkerSrc) pdfjs.GlobalWorkerOptions.workerSrc = host.pdfWorkerSrc
+      const { openPdf, importPdfPage } = await import('./pdfImport/convert')
+      const task = openPdf(new Uint8Array(await f.arrayBuffer()), host.pdfCMapUrl)
+      try {
+        const doc = await task.promise
+        let pageNo = 1
+        if (doc.numPages > 1) {
+          const ans = window.prompt(tr('読み込むページの番号（1〜{n}）', { n: doc.numPages }), '1')
+          if (ans === null) return notify(tr('読み込みをやめました'))
+          pageNo = Math.min(doc.numPages, Math.max(1, Math.round(Number(ans)) || 1))
+        }
+        const name = f.name.replace(/\.pdf$/i, '') || defaultTemplateName(locale)
+        const { design: d, stats } = await importPdfPage(doc, pageNo, { name })
+        h.reset(d)
+        setSelection({})
+        notify(
+          tr('{name} を読み込みました（文字 {labels}・表 {tables}・図形 {shapes}・線 {lines}・画像 {images}）', {
+            name: f.name,
+            ...stats,
+          }),
+        )
+      } finally {
+        void task.destroy()
+      }
+    } catch (e) {
+      notify(tr('PDF を読み込めません: ') + tx(e instanceof Error ? e.message : String(e)), true)
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const newDesign = (sample: boolean) => {
     if (!window.confirm(tr('編集中のテンプレートを破棄して新しく作りますか？'))) return
     h.reset(sample ? createSampleDesign(locale) : createEmptyDesign(defaultTemplateName(locale)))
@@ -327,6 +368,25 @@ export function PdfTemplateDesigner({
               {tr('開く')}
             </button>
           )}
+          <button
+            type="button"
+            className="pjd-btn"
+            onClick={() => pdfInput.current?.click()}
+            disabled={importing}
+            title={tr('PDF を読み込み、文字・表・線・図形をパーツに分解します（パーツにできない部分は画像になります）')}
+          >
+            {tr('PDF から作成')}
+          </button>
+          <input
+            ref={pdfInput}
+            type="file"
+            accept=".pdf,application/pdf"
+            hidden
+            onChange={(e) => {
+              void importPdf(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
           <button type="button" className="pjd-btn is-primary" onClick={save} title={tr('テンプレートを {ext}（JSON）で保存', { ext: fileExtension })}>
             {tr('保存（{ext}）', { ext: fileExtension })}
           </button>

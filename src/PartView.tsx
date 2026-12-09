@@ -8,6 +8,7 @@ import {
   type SideInfo,
   formatDate,
   layoutBand,
+  tableDesignRows,
   shapePath,
   shapeTextBox,
   mergeStyle,
@@ -225,7 +226,7 @@ function EdgeLine({ e, scale }: { e: EdgeSegment; scale: number }) {
 function TableView({ t, design, scale, selectedCell, selectedCellTo }: TableViewProps) {
   const { tr } = useT()
   const transpose = t.direction === 'vertical'
-  const bodyCount = Math.max(1, t.minRows)
+  const bodyCount = tableDesignRows(t)
   const bodyLine: TableLine = {
     size: t.rowSize,
     cells: t.columns.map((c) => ({ text: c.text || (c.field ? `{{${c.field}}}` : '') })),
