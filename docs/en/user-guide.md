@@ -13,6 +13,13 @@
 | Center (canvas) | The paper, where sections and parts are placed |
 | Right (panel) | Properties (プロパティ) of the selected part / section, Page settings (ページ設定), Variables (変数) |
 
+Drag the border of the left or right pane, or of the "Edit data" pane of the preview, to change its width.
+
+- Double-click the border to go back to the original width
+- With the border focused, the ← → keys also change the width (Home: original width)
+- The widths are kept in the browser
+- When the designer is narrower than 720px, the three areas are stacked (without borders to drag)
+
 The template name is stored separately from the file name and is used as the PDF title and as the default file name when saving.
 
 ## From PDF (PDF から作成)

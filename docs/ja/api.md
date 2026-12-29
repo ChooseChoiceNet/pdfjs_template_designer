@@ -22,6 +22,7 @@
 
 - 外から内容を差し替えるときは、`key` を変えて再マウントしてください（`initialDesign` は初回だけ使います）
 - 高さは親要素に合わせて指定してください（`style={{ height: '100%' }}` など）
+- 左右の欄の幅はブラウザ（localStorage の `pdfjs-template-designer.panes`）に記憶します
 - `locale` を省略するとツールバーに言語の切り替えトグル（日本語 / English）が出ます。選んだ言語はブラウザ（localStorage の `pdfjs-template-designer.locale`）に記憶し、`loadLocaleChoice()` で読めます。言語を固定するときは `locale` を渡してください（ブラウザの言語に合わせて固定するなら `resolveLocale(navigator.language)`）。`resolveLocale(lang)` は `en` / `en-US` などなら `'en'`、それ以外は `'ja'` を返します。対応言語の一覧は `LOCALES`
 - 画面の文言は `src/messages.en.ts` にあります（キーは日本語の原文。`tr()` に英訳の無い文言を渡すと型エラーになります）
 
@@ -95,6 +96,8 @@ const host: DesignerHost = { ...myHost, ...browserSystemFonts() }
 | `--pjd-select` | パネル内の選択色 |
 | `--pjd-sel` | キャンバス上の選択色（用紙は白いので、テーマに合わせないことを推奨） |
 | `--pjd-header` / `--pjd-content` / `--pjd-footer` | セクションの背景 |
+| `--pjd-input-bg` / `--pjd-input-text` / `--pjd-input-border` | 入力欄の背景 / 文字 / 枠線 |
+| `--pjd-input-cell` | 表形式の入力欄の背景（既定は透明） |
 | `--pjd-radius` | 角丸 |
 | `--pjd-font` | UI のフォント |
 
@@ -104,6 +107,16 @@ const host: DesignerHost = { ...myHost, ...browserSystemFonts() }
   --pjd-accent-soft: #e3f0fd;
 }
 ```
+
+## 組み込み先の CSS との関係
+
+組み込み先のページの CSS（`aside { width: 240px }` や `#main button { … }` など）は、デザイナーの中には効きません。
+
+- デザイナーの中の要素は、ページの指定をいったん打ち消してから、同梱の `designer.css` の指定を当てます。ID を1つ使った指定にも負けません
+- 例外は、ページ側の `!important` と、ID を2つ以上重ねた指定です。デザイナーの中に当たらないようにしてください
+- 見た目を変えるときは、上の CSS 変数を使ってください。`.pjd-btn` などを直接指定しても効きません
+- 文字の書体だけは、ページのものを引き継ぎます。変えるときは `--pjd-font` を指定してください
+- 並べ方は、画面ではなくデザイナー自身の幅で決まります。720px より狭いと、3つの欄を縦に並べます
 
 ## VS Code / Cursor などに組み込む
 

@@ -55,6 +55,12 @@ export const en = {
   'フォントが見つかりません（ブラウザでフォントへのアクセスが許可されていない可能性があります）':
     'No fonts found (the browser may not have been allowed to access local fonts)',
 
+  /* ---------- Panes ---------- */
+  '左の欄の幅': 'Width of the left pane',
+  '右の欄の幅': 'Width of the right pane',
+  'データの欄の幅': 'Width of the data pane',
+  'ドラッグで幅を変更（ダブルクリックで元の幅）': 'Drag to resize (double-click to reset)',
+
   /* ---------- Toolbox ---------- */
   'セクション': 'Sections',
   'パーツ': 'Parts',

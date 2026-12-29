@@ -22,6 +22,7 @@ The designer React component.
 
 - To replace the content from outside, remount with a new `key` (`initialDesign` is used only once)
 - Give the component a height that fits its parent (e.g. `style={{ height: '100%' }}`)
+- The widths of the side panes are kept in the browser (localStorage `pdfjs-template-designer.panes`)
 - Without `locale` the toolbar shows a language toggle (日本語 / English). The choice is kept in the browser (localStorage `pdfjs-template-designer.locale`) and can be read with `loadLocaleChoice()`. To fix the language, pass `locale` (to fix it to the browser language, `resolveLocale(navigator.language)`): `resolveLocale(lang)` returns `'en'` for `en`, `en-US`, etc. and `'ja'` otherwise. `LOCALES` lists the supported locales
 - UI texts live in `src/messages.en.ts` (keys are the Japanese source texts; passing `tr()` a text without an English entry is a type error)
 
@@ -95,6 +96,8 @@ Colors and more can be changed with CSS variables on `.pjd-root`.
 | `--pjd-select` | Selection in panels |
 | `--pjd-sel` | Selection on the canvas (the paper is white, so do not follow the theme) |
 | `--pjd-header` / `--pjd-content` / `--pjd-footer` | Section backgrounds |
+| `--pjd-input-bg` / `--pjd-input-text` / `--pjd-input-border` | Background / text / border of input fields |
+| `--pjd-input-cell` | Background of the input fields in tables (transparent by default) |
 | `--pjd-radius` | Corner radius |
 | `--pjd-font` | UI font |
 
@@ -104,6 +107,16 @@ Colors and more can be changed with CSS variables on `.pjd-root`.
   --pjd-accent-soft: #e3f0fd;
 }
 ```
+
+## The page's own CSS
+
+CSS of the page that embeds the designer (`aside { width: 240px }`, `#main button { … }`, etc.) does not reach the elements inside.
+
+- The designer first removes what the page set on its elements, then applies its own `designer.css`. This also wins over selectors with one ID
+- The exceptions are `!important` and selectors with two or more IDs in the page: keep them away from the designer
+- To change the look, use the CSS variables above. Styling `.pjd-btn` etc. directly has no effect
+- Only the font family is taken over from the page. Set `--pjd-font` to change it
+- The layout follows the width of the designer itself, not of the window. Below 720px the three areas are stacked
 
 ## Embedding in VS Code / Cursor and others
 

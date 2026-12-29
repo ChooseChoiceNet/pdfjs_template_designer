@@ -23,6 +23,7 @@ import { duplicateParts } from './MultiInspector'
 import type { DesignerHost, SystemFont } from './host'
 import { Inspector } from './Inspector'
 import { PagePanel } from './PagePanel'
+import { Splitter, usePanes } from './Panes'
 import { Preview } from './Preview'
 import { findPart, movePartZ, orderSections, selectedIds, updateSection, useDesignHistory, type Selection } from './state'
 import { Toolbox } from './Toolbox'
@@ -96,6 +97,8 @@ export function PdfTemplateDesigner({
     return createSampleDesign(locale)
   })
   const { design } = h
+  const root = useRef<HTMLDivElement>(null)
+  const panes = usePanes(root)
   const [selection, setSelection] = useState<Selection>({})
   const [tab, setTab] = useState<Tab>('props')
   const [dataTarget, setDataTarget] = useState<DataTarget>('dummy')
@@ -357,7 +360,7 @@ export function PdfTemplateDesigner({
   return (
     <I18nContext.Provider value={i18n}>
     <FontChoicesContext.Provider value={fontChoices}>
-    <div className={'pjd-root' + (className ? ' ' + className : '')} style={style}>
+    <div ref={root} className={'pjd-root' + (panes.narrow ? ' is-narrow' : '') + (className ? ' ' + className : '')} style={style}>
       <div className="pjd-toolbar">
         <div className="pjd-group-btns">
           <button type="button" className="pjd-btn" onClick={() => newDesign(false)}>
@@ -471,7 +474,7 @@ export function PdfTemplateDesigner({
           {message.text}
         </div>
       )}
-      <div className="pjd-main">
+      <div className="pjd-main" style={panes.narrow ? undefined : { gridTemplateColumns: `${panes.widths.left}px minmax(0, 1fr) ${panes.widths.right}px` }}>
         <aside className="pjd-left">
           <Toolbox onAddPart={addPart} onAddSection={addSection} />
         </aside>
@@ -511,8 +514,14 @@ export function PdfTemplateDesigner({
             )}
           </div>
         </aside>
+        {!panes.narrow && (
+          <>
+            <Splitter side="left" panes={panes} />
+            <Splitter side="right" panes={panes} />
+          </>
+        )}
       </div>
-      {preview && <Preview design={design} host={host} getFonts={getFonts} onClose={() => setPreview(false)} onChange={set} onMessage={notify} />}
+      {preview && <Preview panes={panes} design={design} host={host} getFonts={getFonts} onClose={() => setPreview(false)} onChange={set} onMessage={notify} />}
     </div>
     </FontChoicesContext.Provider>
     </I18nContext.Provider>

@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { DataEditor } from './DataEditor'
 import { familyLabel, useFontChoices } from './fontChoices'
 import type { DesignerHost } from './host'
+import { Splitter, type Panes } from './Panes'
 import { dataOf, withData } from './VariablesPanel'
 import { useT, type MessageKey } from './i18n'
 
 interface Props {
+  panes: Panes
   design: TemplateDesign
   host: DesignerHost
   /** Prepare the fonts used by the template (including system fonts) */
@@ -26,7 +28,7 @@ const stamp = (d = new Date()) =>
 type Source = 'dummy' | 'value' | 'both'
 
 /** Render the generated PDF with pdf.js to check it */
-export function Preview({ design, host, getFonts, onClose, onChange, onMessage }: Props) {
+export function Preview({ panes, design, host, getFonts, onClose, onChange, onMessage }: Props) {
   const { tr, tx } = useT()
   const [source, setSource] = useState<Source>('dummy')
   const [editing, setEditing] = useState(true)
@@ -161,7 +163,7 @@ export function Preview({ design, host, getFonts, onClose, onChange, onMessage }
       {error && <div className="pjd-error">{error}</div>}
       <div className="pjd-preview-body">
         {editing && (
-          <aside className="pjd-preview-data">
+          <aside className="pjd-preview-data" style={panes.narrow ? { width: 'auto' } : { width: panes.widths.data }}>
             <p className="pjd-note">
               {tr('{source}を編集しています。入力するとプレビューに反映されます（テンプレートに保存されます）。', { source: source === 'dummy' ? tr('ダミーデータ') : tr('設定値') })}
             </p>
@@ -176,6 +178,7 @@ export function Preview({ design, host, getFonts, onClose, onChange, onMessage }
           </aside>
         )}
         <div className="pjd-preview" ref={holder} />
+        {editing && !panes.narrow && <Splitter side="data" panes={panes} />}
       </div>
       {dialog && (
         <OutputDialog
